@@ -4,6 +4,7 @@ Color = tuple[int, int, int]
 
 CELL_SIZE = 200
 WALL_SIZE = 10
+SQUARE_SIZE = 40
 
 YELLOW: Color = (255, 255, 0)
 BLUE: Color = (33, 33, 255)
@@ -14,7 +15,7 @@ class Gfx:
         pygame.init()
         self._window = pygame.display.set_mode((800, 800))
         self._clock = pygame.time.Clock()
-        self._square = self._make_image(40, 40, YELLOW)
+        self._square = self._make_image(SQUARE_SIZE, SQUARE_SIZE, YELLOW)
 
         wall_length = CELL_SIZE + WALL_SIZE
         self._wall_flat = self._make_image(wall_length, WALL_SIZE, BLUE)

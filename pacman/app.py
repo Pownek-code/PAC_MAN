@@ -1,4 +1,4 @@
-from pacman.gfx import CELL_SIZE, Gfx
+from pacman.gfx import CELL_SIZE, SQUARE_SIZE, Gfx
 from pacman.maze import SMALL_MAZE, Side, has_wall
 
 STEP = 1 / 60
@@ -11,8 +11,8 @@ class App:
     def __init__(self, gfx: Gfx) -> None:
         self._gfx = gfx
         self._maze = SMALL_MAZE
-        self._x = 20.0
-        self._y = 20
+        self._x = 1
+        self._y = 1
 
     def _draw_maze(self) -> None:
         for y in range(len(self._maze)):
@@ -34,9 +34,14 @@ class App:
         if has_wall(self._maze, x, y, Side.EAST):
             self._gfx.draw_tall_wall(right, top)
 
+    def _draw_player(self) -> None:
+        center_x = MAZE_LEFT + self._x * CELL_SIZE + CELL_SIZE // 2
+        center_y = MAZE_TOP + self._y * CELL_SIZE + CELL_SIZE // 2
+        half = SQUARE_SIZE // 2
+        self._gfx.draw_square(center_x - half, center_y - half)
+
     def run(self) -> None:
         running = True
-        speed = 300
         dt = 0.0
         saved_time = 0.0
         while running:
@@ -45,12 +50,11 @@ class App:
 
             saved_time += min(dt, MAX_FRAME_TIME)
             while saved_time >= STEP:
-                self._x += speed * STEP
                 saved_time -= STEP
 
             self._gfx.clear((0, 0, 0))
             self._draw_maze()
-            self._gfx.draw_square(round(self._x), self._y)
+            self._draw_player()
             self._gfx.present()
             dt = self._gfx.tick(120) / 1000
 
