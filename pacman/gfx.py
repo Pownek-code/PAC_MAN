@@ -32,8 +32,8 @@ class Gfx:
     def present(self) -> None:
         pygame.display.flip()
 
-    def tick(self, fps: int) -> None:
-        self._clock.tick(fps)
+    def tick(self, fps: int) -> float:
+        return self._clock.tick(fps)
 
     def close(self) -> None:
         pygame.quit()
