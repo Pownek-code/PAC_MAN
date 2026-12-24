@@ -9,12 +9,14 @@ class App:
 
     def run(self) -> None:
         running = True
+        pixels = 5
         while running:
             if self._gfx.quit_requested():
                 running = False
 
             self._gfx.clear((0, 0, 0))
-            self._gfx.draw_square(self._x, self._y)
+            self._x += pixels
+            self._gfx.draw_square(self._x , self._y)
             self._gfx.present()
             self._gfx.tick(60)
 
