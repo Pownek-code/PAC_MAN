@@ -1,21 +1,33 @@
 import pygame
 
+Color = tuple[int, int, int]
+
+CELL_SIZE = 200
+WALL_SIZE = 10
+
+YELLOW: Color = (255, 255, 0)
+BLUE: Color = (33, 33, 255)
+
 
 class Gfx:
     def __init__(self) -> None:
         pygame.init()
         self._window = pygame.display.set_mode((800, 800))
         self._clock = pygame.time.Clock()
-        self._square = self._make_square(40, (255, 255, 0))
+        self._square = self._make_image(40, 40, YELLOW)
 
-    def _make_square(
-        self, size: int, color: tuple[int, int, int]
+        wall_length = CELL_SIZE + WALL_SIZE
+        self._wall_flat = self._make_image(wall_length, WALL_SIZE, BLUE)
+        self._wall_tall = self._make_image(WALL_SIZE, wall_length, BLUE)
+
+    def _make_image(
+        self, width: int, height: int, color: Color
     ) -> pygame.Surface:
-        square = pygame.Surface((size, size))
-        for y in range(size):
-            for x in range(size):
-                square.set_at((x, y), color)
-        return square
+        image = pygame.Surface((width, height))
+        for y in range(height):
+            for x in range(width):
+                image.set_at((x, y), color)
+        return image
 
     def quit_requested(self) -> bool:
         for event in pygame.event.get():
@@ -23,11 +35,19 @@ class Gfx:
                 return True
         return False
 
-    def clear(self, color: tuple[int, int, int]) -> None:
+    def clear(self, color: Color) -> None:
         self._window.fill(color)
 
     def draw_square(self, x: int, y: int) -> None:
         self._window.blit(self._square, (x, y))
+
+    def draw_flat_wall(self, x: int, y: int) -> None:
+        half = WALL_SIZE // 2
+        self._window.blit(self._wall_flat, (x - half, y - half))
+
+    def draw_tall_wall(self, x: int, y: int) -> None:
+        half = WALL_SIZE // 2
+        self._window.blit(self._wall_tall, (x - half, y - half))
 
     def present(self) -> None:
         pygame.display.flip()
