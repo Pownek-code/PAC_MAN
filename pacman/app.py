@@ -1,5 +1,8 @@
 from pacman.gfx import Gfx
 
+STEP = 1 / 60
+MAX_FRAME_TIME = 0.25
+
 
 class App:
     def __init__(self, gfx: Gfx) -> None:
@@ -9,13 +12,18 @@ class App:
 
     def run(self) -> None:
         running = True
-        speed = 5
+        speed = 300
         dt = 0.0
+        saved_time = 0.0
         while running:
             if self._gfx.quit_requested():
                 running = False
 
-            self._x += speed * dt
+            saved_time += min(dt, MAX_FRAME_TIME)
+            while saved_time >= STEP:
+                self._x += speed * STEP
+                saved_time -= STEP
+
             self._gfx.clear((0, 0, 0))
             self._gfx.draw_square(round(self._x), self._y)
             self._gfx.present()
