@@ -5,6 +5,7 @@ from pacman.gfx import (
 )
 from pacman.maze import Maze, Side, has_wall
 from pacman.scenes.base import Context, Scene
+from pacman.scenes.pause import PauseScene
 
 MARGIN = 40  # smallest empty space around the maze, in pixels
 GHOST_COLORS = [RED, PINK, CYAN, ORANGE]
@@ -30,10 +31,12 @@ class GameScene(Scene):
         self._fit_maze()
 
     def handle_key(self, key: Press) -> None:
-        """Turn the player."""
+        """Turn the player, or pause."""
         if isinstance(key, str):
             key = key.lower()
-        if key in DIRECTIONS:
+        if key in (Key.ESCAPE, "p"):
+            self._stack.push(PauseScene(self._context, self))
+        elif key in DIRECTIONS:
             self._engine.turn(DIRECTIONS[key])
 
     def update(self, step: float) -> None:

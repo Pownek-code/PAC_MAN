@@ -5,6 +5,8 @@ import pygame
 Color = tuple[int, int, int]
 
 WINDOW_SIZE = 800
+PANEL_WIDTH = 400
+PANEL_HEIGHT = 280
 
 BLACK: Color = (0, 0, 0)
 WHITE: Color = (255, 255, 255)
@@ -50,6 +52,7 @@ class Gfx:
         pygame.init()
         self._window = pygame.display.set_mode((WINDOW_SIZE, WINDOW_SIZE))
         self._clock = pygame.time.Clock()
+        self._panel = self._make_image(PANEL_WIDTH, PANEL_HEIGHT, BLACK)
         self._fonts: dict[int, pygame.font.Font] = {}
         self.set_cell_size(72)
 
@@ -111,6 +114,12 @@ class Gfx:
         left = center_x - image.get_width() // 2
         top = center_y - image.get_height() // 2
         self._window.blit(image, (left, top))
+
+    def draw_panel(self, center_x: int, center_y: int) -> None:
+        """Draw a black rectangle, to read a text over the game."""
+        left = center_x - PANEL_WIDTH // 2
+        top = center_y - PANEL_HEIGHT // 2
+        self._window.blit(self._panel, (left, top))
 
     def draw_square(self, color: Color, center_x: int, center_y: int) -> None:
         half = self._square_size // 2
