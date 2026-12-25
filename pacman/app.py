@@ -54,11 +54,15 @@ class App:
         self._gfx.draw_square(center_x - half, center_y - half)
 
     def _update(self) -> None:
+        if self._rules.is_won():
+            return
         self._player.update(STEP)
         score = self._rules.score
         self._rules.update(*self._player.position())
         if self._rules.score != score:
             print("Score:", self._rules.score)
+        if self._rules.is_won():
+            print("Level won!")
 
     def run(self) -> None:
         running = True

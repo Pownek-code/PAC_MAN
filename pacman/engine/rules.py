@@ -29,6 +29,10 @@ class Rules:
             self.super_pacgums.remove(cell)
             self.score += SUPER_PACGUM_POINTS
 
+    def is_won(self) -> bool:
+        """Return True once there is nothing left to eat."""
+        return not self.pacgums and not self.super_pacgums
+
     def _corners(self, maze: Maze) -> set[Cell]:
         """Return the four corner cells of the maze."""
         right = len(maze[0]) - 1
