@@ -1,14 +1,13 @@
 from pacman.engine.engine import Engine
 from pacman.engine.ghost import Mode
 from pacman.gfx import (
-    CELL_SIZE, CYAN, ORANGE, PALE_BLUE, PINK, RED, YELLOW, Gfx
+    CYAN, ORANGE, PALE_BLUE, PINK, RED, WINDOW_SIZE, YELLOW, Gfx
 )
 from pacman.maze import SMALL_MAZE, Side, has_wall
 
 STEP = 1 / 60
 MAX_FRAME_TIME = 0.25
-MAZE_LEFT = 76
-MAZE_TOP = 76
+MARGIN = 40  # smallest empty space around the maze, in pixels
 START = (4, 4)
 GHOST_COLORS = [RED, PINK, CYAN, ORANGE]
 
@@ -17,6 +16,17 @@ class App:
     def __init__(self, gfx: Gfx) -> None:
         self._gfx = gfx
         self._engine = Engine(SMALL_MAZE, START)
+        self._fit_maze()
+
+    def _fit_maze(self) -> None:
+        """Choose the biggest cells that fit, and centre the maze."""
+        maze = self._engine.maze
+        width = len(maze[0])
+        height = len(maze)
+        self._cell_size = (WINDOW_SIZE - 2 * MARGIN) // max(width, height)
+        self._left = (WINDOW_SIZE - width * self._cell_size) // 2
+        self._top = (WINDOW_SIZE - height * self._cell_size) // 2
+        self._gfx.set_cell_size(self._cell_size)
 
     def _draw_maze(self) -> None:
         maze = self._engine.maze
@@ -26,10 +36,10 @@ class App:
 
     def _draw_cell(self, x: int, y: int) -> None:
         maze = self._engine.maze
-        left = MAZE_LEFT + x * CELL_SIZE
-        top = MAZE_TOP + y * CELL_SIZE
-        right = left + CELL_SIZE
-        bottom = top + CELL_SIZE
+        left = self._left + x * self._cell_size
+        top = self._top + y * self._cell_size
+        right = left + self._cell_size
+        bottom = top + self._cell_size
 
         if has_wall(maze, x, y, Side.NORTH):
             self._gfx.draw_flat_wall(left, top)
@@ -41,8 +51,9 @@ class App:
             self._gfx.draw_tall_wall(right, top)
 
     def _center(self, x: float, y: float) -> tuple[int, int]:
-        center_x = round(MAZE_LEFT + x * CELL_SIZE + CELL_SIZE / 2)
-        center_y = round(MAZE_TOP + y * CELL_SIZE + CELL_SIZE / 2)
+        half = self._cell_size / 2
+        center_x = round(self._left + x * self._cell_size + half)
+        center_y = round(self._top + y * self._cell_size + half)
         return center_x, center_y
 
     def _draw_pacgums(self) -> None:
