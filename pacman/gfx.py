@@ -4,11 +4,11 @@ from pacman.maze import Side
 
 Color = tuple[int, int, int]
 
-CELL_SIZE = 200
-WALL_SIZE = 10
-SQUARE_SIZE = 40
-DOT_SIZE = 10
-BIG_DOT_SIZE = 26
+CELL_SIZE = 72
+WALL_SIZE = 6
+SQUARE_SIZE = 36
+DOT_SIZE = 8
+BIG_DOT_SIZE = 20
 
 YELLOW: Color = (255, 255, 0)
 BLUE: Color = (33, 33, 255)

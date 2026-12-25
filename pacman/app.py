@@ -4,9 +4,9 @@ from pacman.maze import SMALL_MAZE, Side, has_wall
 
 STEP = 1 / 60
 MAX_FRAME_TIME = 0.25
-MAZE_LEFT = 100
-MAZE_TOP = 100
-START = (1, 1)
+MAZE_LEFT = 76
+MAZE_TOP = 76
+START = (4, 4)
 
 
 class App:
