@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from dataclasses import dataclass, field
 
@@ -25,6 +26,7 @@ class Config:
     points_per_super_pacgum: int = 50
     points_per_ghost: int = 200
     seed: int = 42
+    highscore_filename: str = "highscores.json"
     level: list[Level] = field(
         default_factory=lambda: [Level() for _ in range(DEFAULT_LEVELS)]
     )
@@ -53,6 +55,9 @@ def load_config(path: str) -> Config:
         default = getattr(config, name)
         setattr(config, name, _number(values, name, default, low, high))
     config.level = _levels(values, config.level)
+    config.highscore_filename = _filename(
+        values, config.highscore_filename, path
+    )
 
     for name in values:
         if not hasattr(config, name):
@@ -126,6 +131,23 @@ def _levels(values: dict[str, object], default: list[Level]) -> list[Level]:
             _number(item, "height", DEFAULT_SIZE, *SIZE_LIMITS, where),
         ))
     return levels
+
+
+def _filename(values: dict[str, object], default: str, path: str) -> str:
+    """Return the highscore file, which can't be the config file itself."""
+    value = values.get("highscore_filename")
+    if (
+        not isinstance(value, str)
+        or not value.lower().endswith(".json")
+        or "\0" in value
+        or os.path.realpath(value) == os.path.realpath(path)
+    ):
+        _warn(
+            "'highscore_filename' must be the name of another .json file, "
+            f"using '{default}'"
+        )
+        return default
+    return value
 
 
 def _warn(message: str) -> None:

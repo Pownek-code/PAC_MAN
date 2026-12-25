@@ -1,5 +1,6 @@
 from pacman.config import Config
 from pacman.gfx import BLACK, Gfx
+from pacman.highscores import Highscores
 from pacman.scenes.base import Context
 from pacman.scenes.menu import MenuScene
 
@@ -12,7 +13,7 @@ class App:
 
     def __init__(self, gfx: Gfx, config: Config) -> None:
         self._gfx = gfx
-        context = Context(gfx, config)
+        context = Context(gfx, config, Highscores(config.highscore_filename))
         self._stack = context.stack
         self._stack.push(MenuScene(context))
 

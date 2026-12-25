@@ -1,5 +1,8 @@
 # Settings of the game. A line starting with # is a comment.
 {
+    # Where the ten best scores are saved
+    "highscore_filename": "highscores.json",
+
     "lives": 3,
 
     # Points

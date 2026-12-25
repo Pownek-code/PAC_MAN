@@ -48,8 +48,8 @@ class Context:
 
     gfx: Gfx
     config: Config
+    highscores: Highscores
     stack: SceneStack = field(default_factory=SceneStack)
-    highscores: Highscores = field(default_factory=Highscores)
 
 
 class Scene:
