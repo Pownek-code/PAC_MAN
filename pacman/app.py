@@ -1,5 +1,8 @@
 from pacman.engine.engine import Engine
-from pacman.gfx import CELL_SIZE, CYAN, ORANGE, PINK, RED, YELLOW, Gfx
+from pacman.engine.ghost import Mode
+from pacman.gfx import (
+    CELL_SIZE, CYAN, ORANGE, PALE_BLUE, PINK, RED, YELLOW, Gfx
+)
 from pacman.maze import SMALL_MAZE, Side, has_wall
 
 STEP = 1 / 60
@@ -54,6 +57,10 @@ class App:
 
     def _draw_ghosts(self) -> None:
         for ghost, color in zip(self._engine.ghosts, GHOST_COLORS):
+            if ghost.mode == Mode.EATEN:
+                continue
+            if ghost.mode == Mode.EDIBLE:
+                color = PALE_BLUE
             self._gfx.draw_square(color, *self._center(*ghost.position()))
 
     def _update(self) -> None:

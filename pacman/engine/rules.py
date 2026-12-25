@@ -4,6 +4,7 @@ CLOSED = 15  # a cell with its four walls closed
 REACH = 0.2  # how close the player must be to eat, in cells
 PACGUM_POINTS = 10
 SUPER_PACGUM_POINTS = 50
+GHOST_POINTS = 200
 
 
 class Rules:
@@ -15,17 +16,26 @@ class Rules:
         self.pacgums = cells - self.super_pacgums
         self.score = 0
 
-    def update(self, x: float, y: float) -> None:
-        """Eat what is at the player's exact position, if anything."""
+    def update(self, x: float, y: float) -> bool:
+        """Eat what is at the player's exact position, if anything.
+
+        Return True if it was a super-pacgum.
+        """
         cell = (round(x), round(y))
         if abs(x - cell[0]) > REACH or abs(y - cell[1]) > REACH:
-            return
+            return False
         if cell in self.pacgums:
             self.pacgums.remove(cell)
             self.score += PACGUM_POINTS
         elif cell in self.super_pacgums:
             self.super_pacgums.remove(cell)
             self.score += SUPER_PACGUM_POINTS
+            return True
+        return False
+
+    def eat_ghost(self) -> None:
+        """Add the points for a ghost."""
+        self.score += GHOST_POINTS
 
     def is_won(self) -> bool:
         """Return True once there is nothing left to eat."""

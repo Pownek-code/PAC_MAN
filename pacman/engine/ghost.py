@@ -1,3 +1,5 @@
+from enum import Enum
+
 from pacman.engine.mover import MOVES, OPPOSITE, Mover
 from pacman.engine.paths import distances_to
 from pacman.engine.player import Player
@@ -5,10 +7,22 @@ from pacman.engine.targets import Target
 from pacman.maze import Cell, Maze, Side
 
 SPEED = 3.2  # cells per second, a bit slower than the player
+EDIBLE_SPEED = 2.0
+EDIBLE_TIME = 6.0  # seconds
+EATEN_TIME = 5.0
+
+
+class Mode(Enum):
+    CHASE = "chase"
+    EDIBLE = "edible"
+    EATEN = "eaten"
 
 
 class Ghost(Mover):
-    """A ghost that takes the shortest way to its target."""
+    """A ghost that chases, runs away when edible, and comes back when eaten.
+
+    When it chases, it takes the shortest way to its target.
+    """
 
     def __init__(
         self, maze: Maze, home: Cell, player: Player, target: Target
@@ -17,21 +31,60 @@ class Ghost(Mover):
         self._home = home
         self._player = player
         self._target = target
+        self.mode = Mode.CHASE
+        self._time_left = 0.0  # before it chases again
 
     def go_home(self) -> None:
-        """Go back to its corner at once."""
+        """Go back to its corner at once, ready to chase."""
         self.place(*self._home)
+        self.mode = Mode.CHASE
+        self._speed = SPEED
+
+    def become_edible(self) -> None:
+        """Turn around and run away for a while."""
+        if self.mode == Mode.EATEN:
+            return
+        if self.mode == Mode.CHASE:
+            self._turn_back()
+        self.mode = Mode.EDIBLE
+        self._speed = EDIBLE_SPEED
+        self._time_left = EDIBLE_TIME
+
+    def be_eaten(self) -> None:
+        """Disappear for a while, then come back to its corner."""
+        self.mode = Mode.EATEN
+        self._time_left = EATEN_TIME
+
+    def update(self, step: float) -> None:
+        """Move the ghost and change its mode when the time is up."""
+        if self.mode != Mode.CHASE:
+            self._time_left -= step
+            if self._time_left <= 0:
+                self._chase_again()
+        if self.mode != Mode.EATEN:
+            super().update(step)
+
+    def _chase_again(self) -> None:
+        if self.mode == Mode.EATEN:
+            self.go_home()
+        self.mode = Mode.CHASE
+        self._speed = SPEED
 
     def _choose_direction(self) -> None:
-        cell = (self._x, self._y)
-        target = self._target(self._player, cell, self._home)
+        if self.mode == Mode.EDIBLE:
+            target = self._player.nearest_cell()
+        else:
+            cell = (self._x, self._y)
+            target = self._target(self._player, cell, self._home)
         distances = distances_to(self._maze, target)
 
         def distance_after(side: Side) -> int:
             dx, dy = MOVES[side]
             return distances[(self._x + dx, self._y + dy)]
 
-        self._direction = min(
+        # Running away is chasing the other way: take the longest distance.
+        pick = max if self.mode == Mode.EDIBLE else min
+        self._direction = pick(
             self._exits(), key=distance_after, default=None
         )
 

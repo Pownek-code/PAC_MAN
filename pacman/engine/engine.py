@@ -1,6 +1,6 @@
 from enum import Enum
 
-from pacman.engine.ghost import Ghost
+from pacman.engine.ghost import Ghost, Mode
 from pacman.engine.player import Player
 from pacman.engine.rules import Rules
 from pacman.engine.targets import ambush, chase, shy, surprise
@@ -44,12 +44,19 @@ class Engine:
         self.player.update(step)
         for ghost in self.ghosts:
             ghost.update(step)
-        self.rules.update(*self.player.position())
+        if self.rules.update(*self.player.position()):
+            for ghost in self.ghosts:
+                ghost.become_edible()
         if self.rules.is_won():
             self.status = Status.WON
             return
         for ghost in self.ghosts:
-            if self._touches_player(ghost):
+            if not self._touches_player(ghost):
+                continue
+            if ghost.mode == Mode.EDIBLE:
+                ghost.be_eaten()
+                self.rules.eat_ghost()
+            elif ghost.mode == Mode.CHASE:
                 self._lose_life()
                 return
 
