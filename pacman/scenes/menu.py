@@ -27,6 +27,7 @@ class MenuScene(Scene):
         super().__init__(context)
         self._options = Options([
             ("Start game", self._start),
+            ("Highscores", self._show_highscores),
             ("Instructions", self._show_instructions),
             ("Exit", self._stack.clear),
         ])
@@ -50,6 +51,17 @@ class MenuScene(Scene):
             )
             return
         self._stack.push(GameScene(self._context, maze))
+
+    def _show_highscores(self) -> None:
+        lines = [
+            f"{rank}.  {name}  -  {score}"
+            for rank, (name, score) in enumerate(
+                self._context.highscores.entries, start=1
+            )
+        ]
+        self._stack.push(
+            TextScene(self._context, "Highscores", lines or ["No score yet"])
+        )
 
     def _show_instructions(self) -> None:
         self._stack.push(

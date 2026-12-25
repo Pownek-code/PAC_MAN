@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from pacman.gfx import Gfx, Press
+from pacman.highscores import Highscores
 
 
 class SceneStack:
@@ -46,6 +47,7 @@ class Context:
 
     gfx: Gfx
     stack: SceneStack = field(default_factory=SceneStack)
+    highscores: Highscores = field(default_factory=Highscores)
 
 
 class Scene:

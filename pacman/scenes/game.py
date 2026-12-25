@@ -1,10 +1,11 @@
-from pacman.engine.engine import Engine
+from pacman.engine.engine import Engine, Status
 from pacman.engine.ghost import Mode
 from pacman.gfx import (
     CYAN, ORANGE, PALE_BLUE, PINK, RED, WHITE, WINDOW_SIZE, YELLOW, Key, Press
 )
 from pacman.maze import Maze, Side, has_wall
 from pacman.scenes.base import Context, Scene
+from pacman.scenes.end import EndScene
 from pacman.scenes.pause import PauseScene
 
 MARGIN = 60  # smallest empty space around the maze, in pixels
@@ -41,8 +42,12 @@ class GameScene(Scene):
             self._engine.turn(DIRECTIONS[key])
 
     def update(self, step: float) -> None:
-        """Move the world forward."""
+        """Move the world forward, and end the game when it is over."""
         self._engine.update(step)
+        if self._engine.status != Status.PLAYING:
+            won = self._engine.status == Status.WON
+            score = self._engine.rules.score
+            self._stack.replace(EndScene(self._context, won, score))
 
     def draw(self) -> None:
         """Draw the maze, the dots, the characters and the score."""
