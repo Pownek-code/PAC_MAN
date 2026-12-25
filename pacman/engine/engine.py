@@ -1,7 +1,18 @@
+from enum import Enum
+
 from pacman.engine.ghost import Ghost
 from pacman.engine.player import Player
 from pacman.engine.rules import Rules
 from pacman.maze import Cell, Maze, Side, corners
+
+LIVES = 3
+TOUCH = 0.5  # how close a ghost must be to touch the player, in cells
+
+
+class Status(Enum):
+    PLAYING = "playing"
+    WON = "won"
+    LOST = "lost"
 
 
 class Engine:
@@ -9,6 +20,9 @@ class Engine:
 
     def __init__(self, maze: Maze, start: Cell) -> None:
         self.maze = maze
+        self.lives = LIVES
+        self.status = Status.PLAYING
+        self._start = start
         self.player = Player(maze, *start)
         self.ghosts = [Ghost(maze, corners(maze)[0], self.player)]
         self.rules = Rules(maze, start)
@@ -19,9 +33,31 @@ class Engine:
 
     def update(self, step: float) -> None:
         """Move the whole world forward by one step of time."""
-        if self.rules.is_won():
+        if self.status != Status.PLAYING:
             return
         self.player.update(step)
         for ghost in self.ghosts:
             ghost.update(step)
         self.rules.update(*self.player.position())
+        if self.rules.is_won():
+            self.status = Status.WON
+            return
+        for ghost in self.ghosts:
+            if self._touches_player(ghost):
+                self._lose_life()
+                return
+
+    def _touches_player(self, ghost: Ghost) -> bool:
+        x, y = self.player.position()
+        ghost_x, ghost_y = ghost.position()
+        return abs(x - ghost_x) + abs(y - ghost_y) < TOUCH
+
+    def _lose_life(self) -> None:
+        """Take a life, then put everyone back or end the game."""
+        self.lives -= 1
+        if self.lives == 0:
+            self.status = Status.LOST
+            return
+        self.player.place(*self._start)
+        for ghost in self.ghosts:
+            ghost.go_home()

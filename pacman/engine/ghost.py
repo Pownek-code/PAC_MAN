@@ -11,7 +11,12 @@ class Ghost(Mover):
 
     def __init__(self, maze: Maze, home: Cell, player: Player) -> None:
         super().__init__(maze, *home, SPEED)
+        self._home = home
         self._player = player
+
+    def go_home(self) -> None:
+        """Go back to its corner at once."""
+        self.place(*self._home)
 
     def _choose_direction(self) -> None:
         distances = distances_to(self._maze, self._player.nearest_cell())

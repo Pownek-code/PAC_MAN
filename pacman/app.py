@@ -56,13 +56,15 @@ class App:
             self._gfx.draw_square(RED, *self._center(*ghost.position()))
 
     def _update(self) -> None:
-        rules = self._engine.rules
-        score = rules.score
-        self._engine.update(STEP)
-        if rules.score != score:
-            print("Score:", rules.score)
-            if rules.is_won():
-                print("Level won!")
+        engine = self._engine
+        before = (engine.rules.score, engine.lives, engine.status)
+        engine.update(STEP)
+        if (engine.rules.score, engine.lives, engine.status) != before:
+            print(
+                "Score:", engine.rules.score,
+                "Lives:", engine.lives,
+                engine.status.value,
+            )
 
     def run(self) -> None:
         running = True
