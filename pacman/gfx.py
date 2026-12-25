@@ -1,6 +1,6 @@
-import pygame
+from enum import Enum
 
-from pacman.maze import Side
+import pygame
 
 Color = tuple[int, int, int]
 
@@ -15,11 +15,30 @@ CYAN: Color = (0, 255, 255)
 ORANGE: Color = (255, 184, 82)
 PALE_BLUE: Color = (120, 160, 255)
 
-ARROWS = {
-    pygame.K_UP: Side.NORTH,
-    pygame.K_RIGHT: Side.EAST,
-    pygame.K_DOWN: Side.SOUTH,
-    pygame.K_LEFT: Side.WEST,
+
+class Key(Enum):
+    """The special keys the game uses, whatever the graphics library."""
+
+    UP = "up"
+    RIGHT = "right"
+    DOWN = "down"
+    LEFT = "left"
+    ENTER = "enter"
+    ESCAPE = "escape"
+    BACKSPACE = "backspace"
+
+
+# A key press is a special key, or the character that was typed.
+Press = Key | str
+
+SPECIAL_KEYS = {
+    pygame.K_UP: Key.UP,
+    pygame.K_RIGHT: Key.RIGHT,
+    pygame.K_DOWN: Key.DOWN,
+    pygame.K_LEFT: Key.LEFT,
+    pygame.K_RETURN: Key.ENTER,
+    pygame.K_ESCAPE: Key.ESCAPE,
+    pygame.K_BACKSPACE: Key.BACKSPACE,
 }
 
 
@@ -61,14 +80,18 @@ class Gfx:
                 image.set_at((x, y), color)
         return image
 
-    def read_input(self) -> tuple[bool, list[Side]]:
+    def read_input(self) -> tuple[bool, list[Press]]:
+        """Return whether the X was clicked, and the keys pressed."""
         wants_quit = False
-        pressed = []
+        pressed: list[Press] = []
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 wants_quit = True
-            elif event.type == pygame.KEYDOWN and event.key in ARROWS:
-                pressed.append(ARROWS[event.key])
+            elif event.type == pygame.KEYDOWN:
+                if event.key in SPECIAL_KEYS:
+                    pressed.append(SPECIAL_KEYS[event.key])
+                elif event.unicode.isprintable() and event.unicode:
+                    pressed.append(event.unicode)
         return wants_quit, pressed
 
     def clear(self, color: Color) -> None:
