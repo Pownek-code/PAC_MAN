@@ -1,13 +1,14 @@
 from pacman.engine.engine import Engine
 from pacman.engine.ghost import Mode
 from pacman.gfx import (
-    CYAN, ORANGE, PALE_BLUE, PINK, RED, WINDOW_SIZE, YELLOW, Key, Press
+    CYAN, ORANGE, PALE_BLUE, PINK, RED, WHITE, WINDOW_SIZE, YELLOW, Key, Press
 )
 from pacman.maze import Maze, Side, has_wall
 from pacman.scenes.base import Context, Scene
 from pacman.scenes.pause import PauseScene
 
-MARGIN = 40  # smallest empty space around the maze, in pixels
+MARGIN = 60  # smallest empty space around the maze, in pixels
+LEVEL = 1
 GHOST_COLORS = [RED, PINK, CYAN, ORANGE]
 
 DIRECTIONS: dict[Press, Side] = {
@@ -41,22 +42,25 @@ class GameScene(Scene):
 
     def update(self, step: float) -> None:
         """Move the world forward."""
-        engine = self._engine
-        before = (engine.rules.score, engine.lives, engine.status)
-        engine.update(step)
-        if (engine.rules.score, engine.lives, engine.status) != before:
-            print(
-                "Score:", engine.rules.score,
-                "Lives:", engine.lives,
-                engine.status.value,
-            )
+        self._engine.update(step)
 
     def draw(self) -> None:
-        """Draw the maze, the dots and the characters."""
+        """Draw the maze, the dots, the characters and the score."""
         self._draw_maze()
         self._draw_pacgums()
         self._draw_player()
         self._draw_ghosts()
+        self._draw_hud()
+
+    def _draw_hud(self) -> None:
+        """Draw the line at the top of the window."""
+        score = f"Score {self._engine.rules.score}"
+        lives = f"Lives {self._engine.lives}"
+        self._gfx.draw_text(score, WINDOW_SIZE // 5, 30, 36, WHITE)
+        self._gfx.draw_text(lives, WINDOW_SIZE // 2, 30, 36, WHITE)
+        self._gfx.draw_text(
+            f"Level {LEVEL}", WINDOW_SIZE * 4 // 5, 30, 36, WHITE
+        )
 
     def _fit_maze(self) -> None:
         """Choose the biggest cells that fit, and centre the maze."""
