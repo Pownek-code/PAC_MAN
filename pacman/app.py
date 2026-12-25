@@ -1,3 +1,4 @@
+from pacman.engine.player import Player
 from pacman.gfx import CELL_SIZE, SQUARE_SIZE, Gfx
 from pacman.maze import SMALL_MAZE, Side, has_wall
 
@@ -6,20 +7,12 @@ MAX_FRAME_TIME = 0.25
 MAZE_LEFT = 100
 MAZE_TOP = 100
 
-MOVES = {
-    Side.NORTH: (0, -1),
-    Side.EAST: (1, 0),
-    Side.SOUTH: (0, 1),
-    Side.WEST: (-1, 0),
-}
-
 
 class App:
     def __init__(self, gfx: Gfx) -> None:
         self._gfx = gfx
         self._maze = SMALL_MAZE
-        self._x = 1
-        self._y = 1
+        self._player = Player(self._maze, 1, 1)
 
     def _draw_maze(self) -> None:
         for y in range(len(self._maze)):
@@ -42,17 +35,11 @@ class App:
             self._gfx.draw_tall_wall(right, top)
 
     def _draw_player(self) -> None:
-        center_x = MAZE_LEFT + self._x * CELL_SIZE + CELL_SIZE // 2
-        center_y = MAZE_TOP + self._y * CELL_SIZE + CELL_SIZE // 2
+        x, y = self._player.position()
+        center_x = round(MAZE_LEFT + x * CELL_SIZE + CELL_SIZE / 2)
+        center_y = round(MAZE_TOP + y * CELL_SIZE + CELL_SIZE / 2)
         half = SQUARE_SIZE // 2
         self._gfx.draw_square(center_x - half, center_y - half)
-
-    def _move(self, side: Side) -> None:
-        if has_wall(self._maze, self._x, self._y, side):
-            return
-        dx, dy = MOVES[side]
-        self._x += dx
-        self._y += dy
 
     def run(self) -> None:
         running = True
@@ -63,10 +50,11 @@ class App:
             if wants_quit:
                 running = False
             for side in pressed:
-                self._move(side)
+                self._player.turn(side)
 
             saved_time += min(dt, MAX_FRAME_TIME)
             while saved_time >= STEP:
+                self._player.update(STEP)
                 saved_time -= STEP
 
             self._gfx.clear((0, 0, 0))
