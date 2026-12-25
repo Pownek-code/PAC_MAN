@@ -4,7 +4,7 @@ from pacman.engine.ghost import Ghost, Mode
 from pacman.engine.player import Player
 from pacman.engine.rules import Rules
 from pacman.engine.targets import ambush, chase, shy, surprise
-from pacman.maze import Cell, Maze, Side, corners
+from pacman.maze import Maze, Side, corners, start_cell
 
 LIVES = 3
 TOUCH = 0.5  # how close a ghost must be to touch the player, in cells
@@ -19,19 +19,19 @@ class Status(Enum):
 class Engine:
     """The game world. It knows nothing about windows or keys."""
 
-    def __init__(self, maze: Maze, start: Cell) -> None:
+    def __init__(self, maze: Maze) -> None:
         self.maze = maze
         self.lives = LIVES
         self.status = Status.PLAYING
-        self._start = start
-        self.player = Player(maze, *start)
+        self._start = start_cell(maze)
+        self.player = Player(maze, *self._start)
         self.ghosts = [
             Ghost(maze, home, self.player, target)
             for home, target in zip(
                 corners(maze), [chase, ambush, surprise, shy]
             )
         ]
-        self.rules = Rules(maze, start)
+        self.rules = Rules(maze, self._start)
 
     def turn(self, side: Side) -> None:
         """Tell the player where to go."""

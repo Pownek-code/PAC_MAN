@@ -3,19 +3,18 @@ from pacman.engine.ghost import Mode
 from pacman.gfx import (
     CYAN, ORANGE, PALE_BLUE, PINK, RED, WINDOW_SIZE, YELLOW, Gfx
 )
-from pacman.maze import SMALL_MAZE, Side, has_wall
+from pacman.maze import Maze, Side, has_wall
 
 STEP = 1 / 60
 MAX_FRAME_TIME = 0.25
 MARGIN = 40  # smallest empty space around the maze, in pixels
-START = (4, 4)
 GHOST_COLORS = [RED, PINK, CYAN, ORANGE]
 
 
 class App:
-    def __init__(self, gfx: Gfx) -> None:
+    def __init__(self, gfx: Gfx, maze: Maze) -> None:
         self._gfx = gfx
-        self._engine = Engine(SMALL_MAZE, START)
+        self._engine = Engine(maze)
         self._fit_maze()
 
     def _fit_maze(self) -> None:
