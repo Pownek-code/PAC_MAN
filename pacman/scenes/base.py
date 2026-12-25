@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from pacman.config import Config
 from pacman.gfx import Gfx, Press
 from pacman.highscores import Highscores
 
@@ -46,6 +47,7 @@ class Context:
     """What all the screens share."""
 
     gfx: Gfx
+    config: Config
     stack: SceneStack = field(default_factory=SceneStack)
     highscores: Highscores = field(default_factory=Highscores)
 

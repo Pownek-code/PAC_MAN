@@ -1,3 +1,4 @@
+from pacman.config import Config
 from pacman.gfx import BLACK, Gfx
 from pacman.scenes.base import Context
 from pacman.scenes.menu import MenuScene
@@ -9,9 +10,9 @@ MAX_FRAME_TIME = 0.25
 class App:
     """The game loop. It runs the screen on top of the stack."""
 
-    def __init__(self, gfx: Gfx) -> None:
+    def __init__(self, gfx: Gfx, config: Config) -> None:
         self._gfx = gfx
-        context = Context(gfx)
+        context = Context(gfx, config)
         self._stack = context.stack
         self._stack.push(MenuScene(context))
 

@@ -5,10 +5,6 @@ from pacman.scenes.game import GameScene
 from pacman.scenes.options import Options
 from pacman.scenes.text import TextScene
 
-WIDTH = 15
-HEIGHT = 15
-SEED = 42
-
 INSTRUCTIONS = [
     "Move: arrow keys or WASD",
     "Pause: Escape or P",
@@ -42,8 +38,10 @@ class MenuScene(Scene):
         self._options.draw(self._gfx, 400)
 
     def _start(self) -> None:
+        config = self._context.config
+        level = config.level[0]
         try:
-            maze = generate_maze(WIDTH, HEIGHT, SEED)
+            maze = generate_maze(level.width, level.height, config.seed)
         except MazeError as error:
             print(f"Error: {error}")
             self._stack.push(

@@ -29,7 +29,7 @@ class GameScene(Scene):
 
     def __init__(self, context: Context, maze: Maze) -> None:
         super().__init__(context)
-        self._engine = Engine(maze)
+        self._engine = Engine(maze, context.config)
         self._fit_maze()
 
     def handle_key(self, key: Press) -> None:
