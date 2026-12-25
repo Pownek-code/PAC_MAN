@@ -51,6 +51,13 @@ class App:
         half = SQUARE_SIZE // 2
         self._gfx.draw_square(center_x - half, center_y - half)
 
+    def _update(self) -> None:
+        self._player.update(STEP)
+        score = self._rules.score
+        self._rules.update(*self._player.position())
+        if self._rules.score != score:
+            print("Score:", self._rules.score)
+
     def run(self) -> None:
         running = True
         dt = 0.0
@@ -64,7 +71,7 @@ class App:
 
             saved_time += min(dt, MAX_FRAME_TIME)
             while saved_time >= STEP:
-                self._player.update(STEP)
+                self._update()
                 saved_time -= STEP
 
             self._gfx.clear((0, 0, 0))
