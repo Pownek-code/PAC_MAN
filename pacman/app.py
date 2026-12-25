@@ -1,5 +1,5 @@
 from pacman.engine.engine import Engine
-from pacman.gfx import CELL_SIZE, RED, YELLOW, Gfx
+from pacman.gfx import CELL_SIZE, CYAN, ORANGE, PINK, RED, YELLOW, Gfx
 from pacman.maze import SMALL_MAZE, Side, has_wall
 
 STEP = 1 / 60
@@ -7,6 +7,7 @@ MAX_FRAME_TIME = 0.25
 MAZE_LEFT = 76
 MAZE_TOP = 76
 START = (4, 4)
+GHOST_COLORS = [RED, PINK, CYAN, ORANGE]
 
 
 class App:
@@ -52,8 +53,8 @@ class App:
         self._gfx.draw_square(YELLOW, *center)
 
     def _draw_ghosts(self) -> None:
-        for ghost in self._engine.ghosts:
-            self._gfx.draw_square(RED, *self._center(*ghost.position()))
+        for ghost, color in zip(self._engine.ghosts, GHOST_COLORS):
+            self._gfx.draw_square(color, *self._center(*ghost.position()))
 
     def _update(self) -> None:
         engine = self._engine

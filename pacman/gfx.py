@@ -14,6 +14,9 @@ YELLOW: Color = (255, 255, 0)
 BLUE: Color = (33, 33, 255)
 PEACH: Color = (255, 184, 151)
 RED: Color = (255, 0, 0)
+PINK: Color = (255, 184, 255)
+CYAN: Color = (0, 255, 255)
+ORANGE: Color = (255, 184, 82)
 
 ARROWS = {
     pygame.K_UP: Side.NORTH,
@@ -30,7 +33,7 @@ class Gfx:
         self._clock = pygame.time.Clock()
         self._squares = {
             color: self._make_image(SQUARE_SIZE, SQUARE_SIZE, color)
-            for color in (YELLOW, RED)
+            for color in (YELLOW, RED, PINK, CYAN, ORANGE)
         }
         self._dot = self._make_image(DOT_SIZE, DOT_SIZE, PEACH)
         self._big_dot = self._make_image(BIG_DOT_SIZE, BIG_DOT_SIZE, PEACH)

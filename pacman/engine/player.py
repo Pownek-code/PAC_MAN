@@ -1,5 +1,5 @@
-from pacman.engine.mover import OPPOSITE, Mover
-from pacman.maze import Maze, Side
+from pacman.engine.mover import MOVES, OPPOSITE, Mover
+from pacman.maze import Cell, Maze, Side, has_wall
 
 SPEED = 4.0  # cells per second
 
@@ -14,6 +14,19 @@ class Player(Mover):
     def turn(self, side: Side) -> None:
         """Remember the direction the player wants to take."""
         self._wanted = side
+
+    def cell_ahead(self, distance: int) -> Cell:
+        """Return the cell in front of the player, stopping at walls."""
+        x, y = self.nearest_cell()
+        if self._direction is None:
+            return x, y
+        dx, dy = MOVES[self._direction]
+        for _ in range(distance):
+            if has_wall(self._maze, x, y, self._direction):
+                break
+            x += dx
+            y += dy
+        return x, y
 
     def place(self, x: int, y: int) -> None:
         """Put the player in a cell and forget the last key."""

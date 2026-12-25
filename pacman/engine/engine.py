@@ -3,6 +3,7 @@ from enum import Enum
 from pacman.engine.ghost import Ghost
 from pacman.engine.player import Player
 from pacman.engine.rules import Rules
+from pacman.engine.targets import ambush, chase, shy, surprise
 from pacman.maze import Cell, Maze, Side, corners
 
 LIVES = 3
@@ -24,7 +25,12 @@ class Engine:
         self.status = Status.PLAYING
         self._start = start
         self.player = Player(maze, *start)
-        self.ghosts = [Ghost(maze, corners(maze)[0], self.player)]
+        self.ghosts = [
+            Ghost(maze, home, self.player, target)
+            for home, target in zip(
+                corners(maze), [chase, ambush, surprise, shy]
+            )
+        ]
         self.rules = Rules(maze, start)
 
     def turn(self, side: Side) -> None:

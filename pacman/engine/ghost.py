@@ -1,25 +1,31 @@
 from pacman.engine.mover import MOVES, OPPOSITE, Mover
 from pacman.engine.paths import distances_to
 from pacman.engine.player import Player
+from pacman.engine.targets import Target
 from pacman.maze import Cell, Maze, Side
 
 SPEED = 3.2  # cells per second, a bit slower than the player
 
 
 class Ghost(Mover):
-    """A ghost that takes the shortest way to the player."""
+    """A ghost that takes the shortest way to its target."""
 
-    def __init__(self, maze: Maze, home: Cell, player: Player) -> None:
+    def __init__(
+        self, maze: Maze, home: Cell, player: Player, target: Target
+    ) -> None:
         super().__init__(maze, *home, SPEED)
         self._home = home
         self._player = player
+        self._target = target
 
     def go_home(self) -> None:
         """Go back to its corner at once."""
         self.place(*self._home)
 
     def _choose_direction(self) -> None:
-        distances = distances_to(self._maze, self._player.nearest_cell())
+        cell = (self._x, self._y)
+        target = self._target(self._player, cell, self._home)
+        distances = distances_to(self._maze, target)
 
         def distance_after(side: Side) -> int:
             dx, dy = MOVES[side]
