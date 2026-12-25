@@ -6,8 +6,8 @@ from pacman.engine.player import Player
 from pacman.engine.targets import Target
 from pacman.maze import Cell, Maze, Side
 
-SPEED = 3.2  # cells per second, a bit slower than the player
-EDIBLE_SPEED = 2.0
+SPEED = 2.4  # cells per second, slower than the player
+EDIBLE_SPEED = 1.6
 EDIBLE_TIME = 6.0  # seconds
 EATEN_TIME = 5.0
 

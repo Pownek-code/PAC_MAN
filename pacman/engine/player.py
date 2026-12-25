@@ -1,7 +1,7 @@
 from pacman.engine.mover import MOVES, OPPOSITE, Mover
 from pacman.maze import Cell, Maze, Side, has_wall
 
-SPEED = 4.0  # cells per second
+SPEED = 5.0  # cells per second
 
 
 class Player(Mover):
