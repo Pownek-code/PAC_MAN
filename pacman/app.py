@@ -6,6 +6,13 @@ MAX_FRAME_TIME = 0.25
 MAZE_LEFT = 100
 MAZE_TOP = 100
 
+MOVES = {
+    Side.NORTH: (0, -1),
+    Side.EAST: (1, 0),
+    Side.SOUTH: (0, 1),
+    Side.WEST: (-1, 0),
+}
+
 
 class App:
     def __init__(self, gfx: Gfx) -> None:
@@ -40,13 +47,21 @@ class App:
         half = SQUARE_SIZE // 2
         self._gfx.draw_square(center_x - half, center_y - half)
 
+    def _move(self, side: Side) -> None:
+        dx, dy = MOVES[side]
+        self._x += dx
+        self._y += dy
+
     def run(self) -> None:
         running = True
         dt = 0.0
         saved_time = 0.0
         while running:
-            if self._gfx.quit_requested():
+            wants_quit, pressed = self._gfx.read_input()
+            if wants_quit:
                 running = False
+            for side in pressed:
+                self._move(side)
 
             saved_time += min(dt, MAX_FRAME_TIME)
             while saved_time >= STEP:

@@ -1,5 +1,7 @@
 import pygame
 
+from pacman.maze import Side
+
 Color = tuple[int, int, int]
 
 CELL_SIZE = 200
@@ -8,6 +10,13 @@ SQUARE_SIZE = 40
 
 YELLOW: Color = (255, 255, 0)
 BLUE: Color = (33, 33, 255)
+
+ARROWS = {
+    pygame.K_UP: Side.NORTH,
+    pygame.K_RIGHT: Side.EAST,
+    pygame.K_DOWN: Side.SOUTH,
+    pygame.K_LEFT: Side.WEST,
+}
 
 
 class Gfx:
@@ -30,11 +39,15 @@ class Gfx:
                 image.set_at((x, y), color)
         return image
 
-    def quit_requested(self) -> bool:
+    def read_input(self) -> tuple[bool, list[Side]]:
+        wants_quit = False
+        pressed = []
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                return True
-        return False
+                wants_quit = True
+            elif event.type == pygame.KEYDOWN and event.key in ARROWS:
+                pressed.append(ARROWS[event.key])
+        return wants_quit, pressed
 
     def clear(self, color: Color) -> None:
         self._window.fill(color)
