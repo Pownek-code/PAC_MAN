@@ -7,9 +7,11 @@ Color = tuple[int, int, int]
 CELL_SIZE = 200
 WALL_SIZE = 10
 SQUARE_SIZE = 40
+DOT_SIZE = 10
 
 YELLOW: Color = (255, 255, 0)
 BLUE: Color = (33, 33, 255)
+PEACH: Color = (255, 184, 151)
 
 ARROWS = {
     pygame.K_UP: Side.NORTH,
@@ -25,6 +27,7 @@ class Gfx:
         self._window = pygame.display.set_mode((800, 800))
         self._clock = pygame.time.Clock()
         self._square = self._make_image(SQUARE_SIZE, SQUARE_SIZE, YELLOW)
+        self._dot = self._make_image(DOT_SIZE, DOT_SIZE, PEACH)
 
         wall_length = CELL_SIZE + WALL_SIZE
         self._wall_flat = self._make_image(wall_length, WALL_SIZE, BLUE)
@@ -54,6 +57,10 @@ class Gfx:
 
     def draw_square(self, x: int, y: int) -> None:
         self._window.blit(self._square, (x, y))
+
+    def draw_dot(self, center_x: int, center_y: int) -> None:
+        half = DOT_SIZE // 2
+        self._window.blit(self._dot, (center_x - half, center_y - half))
 
     def draw_flat_wall(self, x: int, y: int) -> None:
         half = WALL_SIZE // 2
