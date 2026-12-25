@@ -5,6 +5,8 @@ from pacman.scenes.game import GameScene
 from pacman.scenes.options import Options
 from pacman.scenes.text import TextScene
 
+CHASE_SPEED = 150  # pixels per second
+
 INSTRUCTIONS = [
     "Move: arrow keys or WASD",
     "Pause: Escape or P",
@@ -23,6 +25,7 @@ class MenuScene(Scene):
 
     def __init__(self, context: Context) -> None:
         super().__init__(context)
+        self._time = 0.0
         self._options = Options([
             ("Start game", self._start),
             ("Highscores", self._show_highscores),
@@ -34,10 +37,27 @@ class MenuScene(Scene):
         """Let the options react."""
         self._options.handle_key(key)
 
+    def update(self, step: float) -> None:
+        """Let time pass, for the animation."""
+        self._time += step
+
     def draw(self) -> None:
         """Draw the title and the options."""
         self._gfx.draw_text("PAC-MAN", WINDOW_SIZE // 2, 200, 110, YELLOW)
         self._options.draw(self._gfx, 400)
+        self._draw_chase()
+
+    def _draw_chase(self) -> None:
+        """Draw Pac-Man crossing the window, with the ghosts behind him."""
+        distance = CHASE_SPEED * self._time
+        x = round(distance % (WINDOW_SIZE + 400)) - 50
+        mouth = [0, 1, 2, 1][int(self._time * 16) % 4]
+        feet = int(self._time * 6) % 2
+        self._gfx.draw_picture(f"pacman_EAST_{mouth}", x, 300)
+        for number in range(4):
+            self._gfx.draw_picture(
+                f"ghost_{number}_EAST_{feet}", x - 90 - 60 * number, 300
+            )
 
     def _start(self) -> None:
         try:
