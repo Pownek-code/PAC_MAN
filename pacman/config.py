@@ -26,7 +26,7 @@ class Config:
     points_per_super_pacgum: int = 50
     points_per_ghost: int = 200
     seed: int = 42
-    level_max_time: int = 90  # seconds
+    level_max_time: int = 150  # seconds
     highscore_filename: str = "highscores.json"
     level: list[Level] = field(
         default_factory=lambda: [Level() for _ in range(DEFAULT_LEVELS)]

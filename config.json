@@ -14,19 +14,19 @@
     "seed": 42,
 
     # Seconds to finish a level. When the time is up, the player loses a life
-    "level_max_time": 90,
+    "level_max_time": 150,
 
     # Size of the maze of each level, in cells (from 5 to 30)
     "level": [
+        {"width": 14, "height": 10},
+        {"width": 14, "height": 11},
+        {"width": 14, "height": 12},
+        {"width": 15, "height": 12},
+        {"width": 15, "height": 13},
+        {"width": 15, "height": 14},
         {"width": 15, "height": 15},
-        {"width": 15, "height": 15},
-        {"width": 16, "height": 14},
+        {"width": 16, "height": 15},
         {"width": 16, "height": 16},
-        {"width": 17, "height": 15},
-        {"width": 17, "height": 17},
-        {"width": 18, "height": 16},
-        {"width": 18, "height": 18},
-        {"width": 19, "height": 17},
-        {"width": 20, "height": 18}
+        {"width": 17, "height": 16}
     ]
 }
