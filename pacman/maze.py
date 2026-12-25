@@ -26,3 +26,10 @@ SMALL_MAZE: Maze = [
 
 def has_wall(maze: Maze, x: int, y: int, side: Side) -> bool:
     return (maze[y][x] & side) != 0
+
+
+def corners(maze: Maze) -> list[Cell]:
+    """Return the four corner cells of the maze."""
+    right = len(maze[0]) - 1
+    bottom = len(maze) - 1
+    return [(0, 0), (right, 0), (0, bottom), (right, bottom)]

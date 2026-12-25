@@ -1,4 +1,4 @@
-from pacman.maze import Cell, Maze
+from pacman.maze import Cell, Maze, corners
 
 CLOSED = 15  # a cell with its four walls closed
 REACH = 0.2  # how close the player must be to eat, in cells
@@ -11,7 +11,7 @@ class Rules:
 
     def __init__(self, maze: Maze, start: Cell) -> None:
         cells = self._open_cells(maze) - {start}
-        self.super_pacgums = cells & self._corners(maze)
+        self.super_pacgums = cells & set(corners(maze))
         self.pacgums = cells - self.super_pacgums
         self.score = 0
 
@@ -30,12 +30,6 @@ class Rules:
     def is_won(self) -> bool:
         """Return True once there is nothing left to eat."""
         return not self.pacgums and not self.super_pacgums
-
-    def _corners(self, maze: Maze) -> set[Cell]:
-        """Return the four corner cells of the maze."""
-        right = len(maze[0]) - 1
-        bottom = len(maze) - 1
-        return {(0, 0), (right, 0), (0, bottom), (right, bottom)}
 
     def _open_cells(self, maze: Maze) -> set[Cell]:
         """Return every cell the player can walk in."""

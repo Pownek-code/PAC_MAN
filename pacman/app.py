@@ -1,5 +1,5 @@
 from pacman.engine.engine import Engine
-from pacman.gfx import CELL_SIZE, SQUARE_SIZE, Gfx
+from pacman.gfx import CELL_SIZE, RED, YELLOW, Gfx
 from pacman.maze import SMALL_MAZE, Side, has_wall
 
 STEP = 1 / 60
@@ -48,9 +48,12 @@ class App:
             self._gfx.draw_big_dot(*self._center(x, y))
 
     def _draw_player(self) -> None:
-        center_x, center_y = self._center(*self._engine.player.position())
-        half = SQUARE_SIZE // 2
-        self._gfx.draw_square(center_x - half, center_y - half)
+        center = self._center(*self._engine.player.position())
+        self._gfx.draw_square(YELLOW, *center)
+
+    def _draw_ghosts(self) -> None:
+        for ghost in self._engine.ghosts:
+            self._gfx.draw_square(RED, *self._center(*ghost.position()))
 
     def _update(self) -> None:
         rules = self._engine.rules
@@ -81,6 +84,7 @@ class App:
             self._draw_maze()
             self._draw_pacgums()
             self._draw_player()
+            self._draw_ghosts()
             self._gfx.present()
             dt = self._gfx.tick(120) / 1000
 

@@ -13,6 +13,7 @@ BIG_DOT_SIZE = 20
 YELLOW: Color = (255, 255, 0)
 BLUE: Color = (33, 33, 255)
 PEACH: Color = (255, 184, 151)
+RED: Color = (255, 0, 0)
 
 ARROWS = {
     pygame.K_UP: Side.NORTH,
@@ -27,7 +28,10 @@ class Gfx:
         pygame.init()
         self._window = pygame.display.set_mode((800, 800))
         self._clock = pygame.time.Clock()
-        self._square = self._make_image(SQUARE_SIZE, SQUARE_SIZE, YELLOW)
+        self._squares = {
+            color: self._make_image(SQUARE_SIZE, SQUARE_SIZE, color)
+            for color in (YELLOW, RED)
+        }
         self._dot = self._make_image(DOT_SIZE, DOT_SIZE, PEACH)
         self._big_dot = self._make_image(BIG_DOT_SIZE, BIG_DOT_SIZE, PEACH)
 
@@ -57,8 +61,11 @@ class Gfx:
     def clear(self, color: Color) -> None:
         self._window.fill(color)
 
-    def draw_square(self, x: int, y: int) -> None:
-        self._window.blit(self._square, (x, y))
+    def draw_square(self, color: Color, center_x: int, center_y: int) -> None:
+        half = SQUARE_SIZE // 2
+        self._window.blit(
+            self._squares[color], (center_x - half, center_y - half)
+        )
 
     def draw_dot(self, center_x: int, center_y: int) -> None:
         half = DOT_SIZE // 2
