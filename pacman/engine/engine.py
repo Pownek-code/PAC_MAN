@@ -23,7 +23,7 @@ class Engine:
 
     def __init__(
         self, maze: Maze, config: Config, lives: int, score: int,
-        cheats: Cheats,
+        cheats: Cheats, ghost_speed: float,
     ) -> None:
         self.maze = maze
         self.lives = lives
@@ -34,7 +34,7 @@ class Engine:
         self._start = start_cell(maze)
         self.player = Player(maze, *self._start)
         self.ghosts = [
-            Ghost(maze, home, self.player, target)
+            Ghost(maze, home, self.player, target, ghost_speed)
             for home, target in zip(
                 corners(maze), [chase, ambush, surprise, shy]
             )

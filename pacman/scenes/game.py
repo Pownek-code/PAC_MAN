@@ -2,7 +2,7 @@ from math import ceil
 
 from pacman.engine.cheats import Cheats
 from pacman.engine.engine import Engine, Status
-from pacman.engine.ghost import Mode
+from pacman.engine.ghost import Mode, speed_for
 from pacman.generator import MazeError, generate_maze
 from pacman.gfx import WHITE, WINDOW_SIZE, YELLOW, Key, Press
 from pacman.maze import Side, has_wall
@@ -43,7 +43,8 @@ class GameScene(Scene):
         size = config.level[self._level - 1]
         seed = config.seed if self._level == 1 else 0  # 0 means random
         maze = generate_maze(size.width, size.height, seed)
-        return Engine(maze, config, lives, score, self._cheats)
+        speed = speed_for(self._level, len(config.level))
+        return Engine(maze, config, lives, score, self._cheats, speed)
 
     def _start_level(self) -> None:
         self._get_ready(f"Level {self._level}")

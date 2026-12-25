@@ -6,11 +6,19 @@ from pacman.engine.player import Player
 from pacman.engine.targets import Target
 from pacman.maze import Cell, Maze, Side
 
-SPEED = 2.4  # cells per second, slower than the player
-EDIBLE_SPEED = 1.6
+FIRST_SPEED = 1.6  # in the first level, in cells per second
+LAST_SPEED = 2.4  # in the last level, still slower than the player
 EDIBLE_TIME = 6.0  # seconds
 EATEN_TIME = 5.0
 WARNING_TIME = 2.0  # it blinks before it chases again
+
+
+def speed_for(level: int, level_count: int) -> float:
+    """Return the speed of the ghosts, which grows level after level."""
+    if level_count == 1:
+        return FIRST_SPEED
+    part = (level - 1) / (level_count - 1)  # 0 at first, 1 at the end
+    return FIRST_SPEED + (LAST_SPEED - FIRST_SPEED) * part
 
 
 class Mode(Enum):
@@ -26,9 +34,11 @@ class Ghost(Mover):
     """
 
     def __init__(
-        self, maze: Maze, home: Cell, player: Player, target: Target
+        self, maze: Maze, home: Cell, player: Player, target: Target,
+        speed: float,
     ) -> None:
-        super().__init__(maze, *home, SPEED)
+        super().__init__(maze, *home, speed)
+        self._normal_speed = speed
         self.home = home
         self._player = player
         self._target = target
@@ -39,7 +49,7 @@ class Ghost(Mover):
         """Go back to its corner at once, ready to chase."""
         self.place(*self.home)
         self.mode = Mode.CHASE
-        self._speed = SPEED
+        self._speed = self._normal_speed
 
     def become_edible(self) -> None:
         """Turn around and run away for a while."""
@@ -48,7 +58,7 @@ class Ghost(Mover):
         if self.mode == Mode.CHASE:
             self._turn_back()
         self.mode = Mode.EDIBLE
-        self._speed = EDIBLE_SPEED
+        self._speed = self._normal_speed * 2 / 3
         self._time_left = EDIBLE_TIME
 
     def be_eaten(self) -> None:
@@ -73,7 +83,7 @@ class Ghost(Mover):
         if self.mode == Mode.EATEN:
             self.go_home()
         self.mode = Mode.CHASE
-        self._speed = SPEED
+        self._speed = self._normal_speed
 
     def _choose_direction(self) -> None:
         if self.mode == Mode.EDIBLE:
