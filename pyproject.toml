@@ -12,6 +12,7 @@ dependencies = [
 dev = [
     "flake8>=7.3.0",
     "mypy>=2.3.1",
+    "pyinstaller>=6.22.3",
 ]
 
 [tool.uv.sources]

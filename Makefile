@@ -1,7 +1,8 @@
-.PHONY: install run debug clean lint
+.PHONY: install run debug clean lint package
 
 install:
 	uv sync
+
 run:
 	uv run python3 pac-man.py config.json
 
@@ -10,7 +11,10 @@ debug:
 
 clean:
 	find . -name __pycache__ -type d -not -path './.venv/*' -prune -exec rm -rf {} +
-	rm -rf .mypy_cache .pytest_cache
+	rm -rf .mypy_cache .pytest_cache build dist
+
+package:
+	uv run pyinstaller --noconfirm pac-man.spec
 
 lint:
 	uv run flake8 .

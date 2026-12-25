@@ -1,0 +1,29 @@
+PAC-MAN
+=======
+
+START
+  Unzip the folder, then run "pac-man" ("pac-man.exe" on Windows).
+  From a terminal, you can also give another settings file:
+      ./pac-man my_config.json
+
+GOAL
+  Eat every dot of the 10 levels before the time is up.
+  A ghost takes one of your lives, and so does the clock when it reaches 0.
+  A big dot turns the ghosts blue for a while: eat them for more points.
+
+KEYS
+  Arrows or WASD    move
+  Escape or P       pause
+  Enter             choose in a menu
+  C                 cheat mode, then:
+      I  invincible         T  stop the clock
+      F  freeze the ghosts  L  one more life
+      G  go fast            N  next level
+
+SETTINGS
+  Open config.json with a text editor to change the lives, the points, the
+  time or the size of the mazes. A wrong value is replaced by a safe one.
+
+SCORES
+  The ten best scores are saved in highscores.json, in the same folder.
+  Delete this file to start again from zero.
