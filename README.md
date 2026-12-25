@@ -29,14 +29,35 @@ Controls: _TBD_
 Standard JSON, plus comment lines starting with `#`. Missing or invalid values
 fall back to safe defaults with a clear message; unknown keys are ignored.
 
-Keys and default values: _TBD_
+| Key | Default | Allowed | Meaning |
+|---|---|---|---|
+| `highscore_filename` | `"highscores.json"` | a `.json` file | where the scores are saved |
+| `lives` | 3 | 1 to 99 | lives at the start of a game |
+| `points_per_pacgum` | 10 | 0 to 10000 | points for a small dot |
+| `points_per_super_pacgum` | 50 | 0 to 10000 | points for a big dot |
+| `points_per_ghost` | 200 | 0 to 10000 | points for an edible ghost |
+| `seed` | 42 | 1 to 1000000000 | maze of the first level |
+| `level` | 10 levels of 15x15 | 5 to 30 cells | list of `{"width": 15, "height": 15}` |
+
+A number outside the limits becomes the closest allowed one. A missing key or a
+value of the wrong type becomes the default. If the file is missing or is not
+valid JSON, the game starts with all the defaults. Lines starting with `//` are
+comments too.
 
 ## Highscore
 
 The top 10 scores are saved to disk with player names (at most 10 characters,
 alphanumeric and spaces only).
 
-Storage format and reasons for the choice: _TBD_
+They are stored in a JSON file, as a list of `{"name": "...", "score": 0}`. JSON
+is easy to read and to check by hand, and Python can read it without any extra
+package. The file is read when the game starts and written each time a name is
+entered.
+
+A wrong entry is ignored. A file that is not valid JSON is renamed with
+`.broken` at the end, and the game starts with an empty list. The new scores are
+first written to a second file which then replaces the old one, so a crash while
+saving can't destroy them.
 
 ## Maze Generation
 
