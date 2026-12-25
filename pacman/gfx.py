@@ -6,6 +6,8 @@ Color = tuple[int, int, int]
 
 WINDOW_SIZE = 800
 
+BLACK: Color = (0, 0, 0)
+WHITE: Color = (255, 255, 255)
 YELLOW: Color = (255, 255, 0)
 BLUE: Color = (33, 33, 255)
 PEACH: Color = (255, 184, 151)
@@ -37,6 +39,7 @@ SPECIAL_KEYS = {
     pygame.K_DOWN: Key.DOWN,
     pygame.K_LEFT: Key.LEFT,
     pygame.K_RETURN: Key.ENTER,
+    pygame.K_KP_ENTER: Key.ENTER,
     pygame.K_ESCAPE: Key.ESCAPE,
     pygame.K_BACKSPACE: Key.BACKSPACE,
 }
@@ -47,6 +50,7 @@ class Gfx:
         pygame.init()
         self._window = pygame.display.set_mode((WINDOW_SIZE, WINDOW_SIZE))
         self._clock = pygame.time.Clock()
+        self._fonts: dict[int, pygame.font.Font] = {}
         self.set_cell_size(72)
 
     def set_cell_size(self, cell_size: int) -> None:
@@ -96,6 +100,17 @@ class Gfx:
 
     def clear(self, color: Color) -> None:
         self._window.fill(color)
+
+    def draw_text(
+        self, text: str, center_x: int, center_y: int, size: int, color: Color
+    ) -> None:
+        """Draw one line of text around a central point."""
+        if size not in self._fonts:
+            self._fonts[size] = pygame.font.Font(None, size)
+        image = self._fonts[size].render(text, True, color)
+        left = center_x - image.get_width() // 2
+        top = center_y - image.get_height() // 2
+        self._window.blit(image, (left, top))
 
     def draw_square(self, color: Color, center_x: int, center_y: int) -> None:
         half = self._square_size // 2

@@ -31,6 +31,8 @@ class GameScene(Scene):
 
     def handle_key(self, key: Press) -> None:
         """Turn the player."""
+        if isinstance(key, str):
+            key = key.lower()
         if key in DIRECTIONS:
             self._engine.turn(DIRECTIONS[key])
 

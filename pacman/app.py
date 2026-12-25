@@ -1,7 +1,6 @@
-from pacman.gfx import Gfx
-from pacman.maze import Maze
+from pacman.gfx import BLACK, Gfx
 from pacman.scenes.base import Context
-from pacman.scenes.game import GameScene
+from pacman.scenes.menu import MenuScene
 
 STEP = 1 / 60
 MAX_FRAME_TIME = 0.25
@@ -10,11 +9,11 @@ MAX_FRAME_TIME = 0.25
 class App:
     """The game loop. It runs the screen on top of the stack."""
 
-    def __init__(self, gfx: Gfx, maze: Maze) -> None:
+    def __init__(self, gfx: Gfx) -> None:
         self._gfx = gfx
         context = Context(gfx)
         self._stack = context.stack
-        self._stack.push(GameScene(context, maze))
+        self._stack.push(MenuScene(context))
 
     def run(self) -> None:
         """Run until the player leaves, then always close the window."""
@@ -41,7 +40,7 @@ class App:
                 saved_time -= STEP
 
             if not self._stack.is_empty():
-                self._gfx.clear((0, 0, 0))
+                self._gfx.clear(BLACK)
                 self._stack.top().draw()
                 self._gfx.present()
             dt = self._gfx.tick(120) / 1000
