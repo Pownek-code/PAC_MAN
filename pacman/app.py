@@ -48,6 +48,8 @@ class App:
         self._gfx.draw_square(center_x - half, center_y - half)
 
     def _move(self, side: Side) -> None:
+        if has_wall(self._maze, self._x, self._y, side):
+            return
         dx, dy = MOVES[side]
         self._x += dx
         self._y += dy
