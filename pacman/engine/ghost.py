@@ -10,6 +10,7 @@ SPEED = 2.4  # cells per second, slower than the player
 EDIBLE_SPEED = 1.6
 EDIBLE_TIME = 6.0  # seconds
 EATEN_TIME = 5.0
+WARNING_TIME = 2.0  # it blinks before it chases again
 
 
 class Mode(Enum):
@@ -28,7 +29,7 @@ class Ghost(Mover):
         self, maze: Maze, home: Cell, player: Player, target: Target
     ) -> None:
         super().__init__(maze, *home, SPEED)
-        self._home = home
+        self.home = home
         self._player = player
         self._target = target
         self.mode = Mode.CHASE
@@ -36,7 +37,7 @@ class Ghost(Mover):
 
     def go_home(self) -> None:
         """Go back to its corner at once, ready to chase."""
-        self.place(*self._home)
+        self.place(*self.home)
         self.mode = Mode.CHASE
         self._speed = SPEED
 
@@ -54,6 +55,10 @@ class Ghost(Mover):
         """Disappear for a while, then come back to its corner."""
         self.mode = Mode.EATEN
         self._time_left = EATEN_TIME
+
+    def is_recovering(self) -> bool:
+        """Return True just before an edible ghost chases again."""
+        return self.mode == Mode.EDIBLE and self._time_left < WARNING_TIME
 
     def update(self, step: float) -> None:
         """Move the ghost and change its mode when the time is up."""
@@ -75,7 +80,7 @@ class Ghost(Mover):
             target = self._player.nearest_cell()
         else:
             cell = (self._x, self._y)
-            target = self._target(self._player, cell, self._home)
+            target = self._target(self._player, cell, self.home)
         distances = distances_to(self._maze, target)
 
         def distance_after(side: Side) -> int:

@@ -2,9 +2,13 @@ from enum import Enum
 
 import pygame
 
+from pacman.sprites import COLORS, make_pictures
+
 Color = tuple[int, int, int]
 
 WINDOW_SIZE = 800
+DEFAULT_CELL_SIZE = 48  # until a maze asks for another size
+PICTURE_SIZE = 14  # width of a character, in letters
 PANEL_WIDTH = 400
 PANEL_HEIGHT = 280
 
@@ -13,11 +17,6 @@ WHITE: Color = (255, 255, 255)
 YELLOW: Color = (255, 255, 0)
 BLUE: Color = (33, 33, 255)
 PEACH: Color = (255, 184, 151)
-RED: Color = (255, 0, 0)
-PINK: Color = (255, 184, 255)
-CYAN: Color = (0, 255, 255)
-ORANGE: Color = (255, 184, 82)
-PALE_BLUE: Color = (120, 160, 255)
 
 
 class Key(Enum):
@@ -54,26 +53,19 @@ class Gfx:
         self._clock = pygame.time.Clock()
         self._panel = self._make_image(PANEL_WIDTH, PANEL_HEIGHT, BLACK)
         self._fonts: dict[int, pygame.font.Font] = {}
-        self.set_cell_size(72)
+        self.set_cell_size(DEFAULT_CELL_SIZE)
 
     def set_cell_size(self, cell_size: int) -> None:
         """Make every image again, in proportion to the cells."""
         self._wall_size = max(2, cell_size // 12)
-        self._square_size = cell_size // 2
         self._dot_size = max(2, cell_size // 9)
-        self._big_dot_size = cell_size // 4
 
-        self._squares = {
-            color: self._make_image(
-                self._square_size, self._square_size, color
-            )
-            for color in (YELLOW, RED, PINK, CYAN, ORANGE, PALE_BLUE)
+        pixel = max(1, (cell_size - self._wall_size) // PICTURE_SIZE)
+        self._pictures = {
+            name: self._make_picture(picture, pixel)
+            for name, picture in make_pictures().items()
         }
         self._dot = self._make_image(self._dot_size, self._dot_size, PEACH)
-        self._big_dot = self._make_image(
-            self._big_dot_size, self._big_dot_size, PEACH
-        )
-
         wall_length = cell_size + self._wall_size
         self._wall_flat = self._make_image(wall_length, self._wall_size, BLUE)
         self._wall_tall = self._make_image(self._wall_size, wall_length, BLUE)
@@ -85,6 +77,18 @@ class Gfx:
         for y in range(height):
             for x in range(width):
                 image.set_at((x, y), color)
+        return image
+
+    def _make_picture(self, picture: str, pixel: int) -> pygame.Surface:
+        """Turn letters into an image. Each letter is a square of pixels."""
+        rows = picture.split()
+        size = (len(rows[0]) * pixel, len(rows) * pixel)
+        image = pygame.Surface(size, pygame.SRCALPHA)  # starts transparent
+        for y in range(size[1]):
+            for x in range(size[0]):
+                letter = rows[y // pixel][x // pixel]
+                if letter != ".":
+                    image.set_at((x, y), COLORS[letter])
         return image
 
     def read_input(self) -> tuple[bool, list[Press]]:
@@ -121,19 +125,16 @@ class Gfx:
         top = center_y - PANEL_HEIGHT // 2
         self._window.blit(self._panel, (left, top))
 
-    def draw_square(self, color: Color, center_x: int, center_y: int) -> None:
-        half = self._square_size // 2
-        self._window.blit(
-            self._squares[color], (center_x - half, center_y - half)
-        )
+    def draw_picture(self, name: str, center_x: int, center_y: int) -> None:
+        """Draw one of the pictures of sprites.py around a central point."""
+        image = self._pictures[name]
+        left = center_x - image.get_width() // 2
+        top = center_y - image.get_height() // 2
+        self._window.blit(image, (left, top))
 
     def draw_dot(self, center_x: int, center_y: int) -> None:
         half = self._dot_size // 2
         self._window.blit(self._dot, (center_x - half, center_y - half))
-
-    def draw_big_dot(self, center_x: int, center_y: int) -> None:
-        half = self._big_dot_size // 2
-        self._window.blit(self._big_dot, (center_x - half, center_y - half))
 
     def draw_flat_wall(self, x: int, y: int) -> None:
         half = self._wall_size // 2

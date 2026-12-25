@@ -4,9 +4,7 @@ from pacman.engine.cheats import Cheats
 from pacman.engine.engine import Engine, Status
 from pacman.engine.ghost import Mode
 from pacman.generator import MazeError, generate_maze
-from pacman.gfx import (
-    CYAN, ORANGE, PALE_BLUE, PINK, RED, WHITE, WINDOW_SIZE, YELLOW, Key, Press
-)
+from pacman.gfx import WHITE, WINDOW_SIZE, YELLOW, Key, Press
 from pacman.maze import Side, has_wall
 from pacman.scenes.base import Context, Scene
 from pacman.scenes.end import EndScene
@@ -14,7 +12,6 @@ from pacman.scenes.pause import PauseScene
 
 MARGIN = 60  # smallest empty space around the maze, in pixels
 READY_TIME = 1.5  # seconds to look at a new maze before it starts
-GHOST_COLORS = [RED, PINK, CYAN, ORANGE]
 
 DIRECTIONS: dict[Press, Side] = {
     Key.UP: Side.NORTH,
@@ -36,6 +33,7 @@ class GameScene(Scene):
         self._level = 1
         self._cheats = Cheats()
         self._cheat_mode = False
+        self._time = 0.0  # for the animations
         self._engine = self._make_engine(context.config.lives, 0)
         self._start_level()
 
@@ -110,6 +108,7 @@ class GameScene(Scene):
         if self._ready_time > 0:
             self._ready_time -= step
             return
+        self._time += step
         self._engine.update(step)
         if self._engine.status == Status.WON:
             self._next_level()
@@ -204,16 +203,32 @@ class GameScene(Scene):
         for x, y in self._engine.rules.pacgums:
             self._gfx.draw_dot(*self._center(x, y))
         for x, y in self._engine.rules.super_pacgums:
-            self._gfx.draw_big_dot(*self._center(x, y))
+            self._gfx.draw_picture("big_dot", *self._center(x, y))
+
+    def _frame(self, per_second: int, count: int) -> int:
+        """Return which image of an animation to show now."""
+        return int(self._time * per_second) % count
 
     def _draw_player(self) -> None:
-        center = self._center(*self._engine.player.position())
-        self._gfx.draw_square(YELLOW, *center)
+        player = self._engine.player
+        mouth = 1
+        if player.is_moving():
+            mouth = [0, 1, 2, 1][self._frame(16, 4)]
+        name = f"pacman_{player.facing.name}_{mouth}"
+        self._gfx.draw_picture(name, *self._center(*player.position()))
 
     def _draw_ghosts(self) -> None:
-        for ghost, color in zip(self._engine.ghosts, GHOST_COLORS):
+        feet = self._frame(6, 2)
+        for number, ghost in enumerate(self._engine.ghosts):
+            position: tuple[float, float] = ghost.position()
             if ghost.mode == Mode.EATEN:
-                continue
-            if ghost.mode == Mode.EDIBLE:
-                color = PALE_BLUE
-            self._gfx.draw_square(color, *self._center(*ghost.position()))
+                # Its eyes wait in the corner where it will come back.
+                name = f"eyes_{Side.SOUTH.name}"
+                position = ghost.home
+            elif ghost.is_recovering() and self._frame(4, 2) == 0:
+                name = f"recovering_{feet}"
+            elif ghost.mode == Mode.EDIBLE:
+                name = f"scared_{feet}"
+            else:
+                name = f"ghost_{number}_{ghost.facing.name}_{feet}"
+            self._gfx.draw_picture(name, *self._center(*position))

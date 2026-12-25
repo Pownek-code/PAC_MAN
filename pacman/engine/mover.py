@@ -29,6 +29,7 @@ class Mover:
         self._speed = speed  # cells per second
         self._direction: Side | None = None
         self._progress = 0.0
+        self.facing = Side.EAST  # the last direction, to draw it
 
     def position(self) -> tuple[float, float]:
         """Return the exact position, in cells."""
@@ -56,9 +57,14 @@ class Mover:
         if self._direction is None:
             return
 
+        self.facing = self._direction
         self._progress += self._speed * step
         if self._progress >= 1:
             self._enter_next_cell()
+
+    def is_moving(self) -> bool:
+        """Return False when it is stopped, for example by a wall."""
+        return self._direction is not None
 
     def _choose_direction(self) -> None:
         """Decide where to go from the current cell."""
