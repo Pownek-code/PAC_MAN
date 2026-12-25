@@ -1,5 +1,6 @@
 from math import ceil
 
+from pacman.engine.cheats import Cheats
 from pacman.engine.engine import Engine, Status
 from pacman.engine.ghost import Mode
 from pacman.generator import MazeError, generate_maze
@@ -33,6 +34,8 @@ class GameScene(Scene):
     def __init__(self, context: Context) -> None:
         super().__init__(context)
         self._level = 1
+        self._cheats = Cheats()
+        self._cheat_mode = False
         self._engine = self._make_engine(context.config.lives, 0)
         self._start_level()
 
@@ -42,7 +45,7 @@ class GameScene(Scene):
         size = config.level[self._level - 1]
         seed = config.seed if self._level == 1 else 0  # 0 means random
         maze = generate_maze(size.width, size.height, seed)
-        return Engine(maze, config, lives, score)
+        return Engine(maze, config, lives, score, self._cheats)
 
     def _start_level(self) -> None:
         self._ready_time = READY_TIME
@@ -69,13 +72,38 @@ class GameScene(Scene):
         self._stack.replace(EndScene(self._context, title, message, score))
 
     def handle_key(self, key: Press) -> None:
-        """Turn the player, or pause."""
+        """Turn the player, pause, or cheat."""
         if isinstance(key, str):
             key = key.lower()
         if key in (Key.ESCAPE, "p"):
             self._stack.push(PauseScene(self._context, self))
         elif key in DIRECTIONS:
             self._engine.turn(DIRECTIONS[key])
+        elif key == "c":
+            self._switch_cheat_mode()
+        elif self._cheat_mode:
+            self._cheat(key)
+
+    def _switch_cheat_mode(self) -> None:
+        """Show or hide the cheats. Hiding them also turns them off."""
+        self._cheat_mode = not self._cheat_mode
+        self._cheats = Cheats()
+        self._engine.cheats = self._cheats
+
+    def _cheat(self, key: Press) -> None:
+        cheats = self._cheats
+        if key == "i":
+            cheats.invincible = not cheats.invincible
+        elif key == "f":
+            cheats.frozen_ghosts = not cheats.frozen_ghosts
+        elif key == "g":
+            cheats.fast_player = not cheats.fast_player
+        elif key == "t":
+            cheats.stopped_clock = not cheats.stopped_clock
+        elif key == "l":
+            self._engine.lives += 1
+        elif key == "n":
+            self._engine.skip_level()
 
     def update(self, step: float) -> None:
         """Move the world forward, then see if the level is over."""
@@ -95,6 +123,8 @@ class GameScene(Scene):
         self._draw_player()
         self._draw_ghosts()
         self._draw_hud()
+        if self._cheat_mode:
+            self._draw_cheats()
         if self._ready_time > 0:
             middle = WINDOW_SIZE // 2
             self._gfx.draw_panel(middle, middle)
@@ -113,6 +143,24 @@ class GameScene(Scene):
         width = WINDOW_SIZE // len(texts)
         for i, text in enumerate(texts):
             self._gfx.draw_text(text, width * i + width // 2, 30, 36, WHITE)
+
+    def _draw_cheats(self) -> None:
+        """Draw the cheat keys at the bottom, in yellow when they are on."""
+        cheats = self._cheats
+        texts = [
+            ("I invincible", cheats.invincible),
+            ("F freeze", cheats.frozen_ghosts),
+            ("G go fast", cheats.fast_player),
+            ("T stop time", cheats.stopped_clock),
+            ("L more lives", False),
+            ("N next level", False),
+        ]
+        width = WINDOW_SIZE // len(texts)
+        for i, (text, is_on) in enumerate(texts):
+            color = YELLOW if is_on else WHITE
+            self._gfx.draw_text(
+                text, width * i + width // 2, WINDOW_SIZE - 25, 24, color
+            )
 
     def _fit_maze(self) -> None:
         """Choose the biggest cells that fit, and centre the maze."""

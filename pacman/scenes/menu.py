@@ -8,6 +8,7 @@ from pacman.scenes.text import TextScene
 INSTRUCTIONS = [
     "Move: arrow keys or WASD",
     "Pause: Escape or P",
+    "Cheat mode: C",
     "",
     "Eat every dot to win the level.",
     "Ghosts take one of your lives,",

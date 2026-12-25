@@ -22,7 +22,22 @@ python3 pac-man.py config.json
 
 The Makefile will provide `install`, `run`, `debug`, `clean` and `lint`.
 
-Controls: _TBD_
+| Key | Action |
+|---|---|
+| Arrows or WASD | move |
+| Escape or P | pause |
+| C | show or hide the cheat mode |
+
+In cheat mode, more keys work during a level:
+
+| Key | Cheat |
+|---|---|
+| I | invincible: nothing takes a life |
+| F | freeze the ghosts |
+| G | go twice as fast |
+| T | stop the clock |
+| L | one more life |
+| N | go to the next level |
 
 ## Configuration
 
