@@ -7,12 +7,14 @@ REACH = 0.2  # how close the player must be to eat, in cells
 class Rules:
     """What can be eaten in the level, and the score."""
 
-    def __init__(self, maze: Maze, start: Cell, config: Config) -> None:
+    def __init__(
+        self, maze: Maze, start: Cell, config: Config, score: int
+    ) -> None:
         self._config = config
         cells = open_cells(maze) - {start}
         self.super_pacgums = cells & set(corners(maze))
         self.pacgums = cells - self.super_pacgums
-        self.score = 0
+        self.score = score
 
     def update(self, x: float, y: float) -> bool:
         """Eat what is at the player's exact position, if anything.

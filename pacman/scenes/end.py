@@ -8,9 +8,12 @@ MIDDLE = WINDOW_SIZE // 2
 class EndScene(Scene):
     """The end of a game, won or lost, where the player types a name."""
 
-    def __init__(self, context: Context, won: bool, score: int) -> None:
+    def __init__(
+        self, context: Context, title: str, message: str, score: int
+    ) -> None:
         super().__init__(context)
-        self._won = won
+        self._title = title
+        self._message = message
         self._score = score
         self._name = ""
 
@@ -27,11 +30,8 @@ class EndScene(Scene):
 
     def draw(self) -> None:
         """Draw the result and the name being typed."""
-        title, message = "Game over", "The ghosts got you."
-        if self._won:
-            title, message = "You win!", "Congratulations!"
-        self._gfx.draw_text(title, MIDDLE, 180, 90, YELLOW)
-        self._gfx.draw_text(message, MIDDLE, 260, 36, WHITE)
+        self._gfx.draw_text(self._title, MIDDLE, 180, 90, YELLOW)
+        self._gfx.draw_text(self._message, MIDDLE, 260, 36, WHITE)
         self._gfx.draw_text(f"Score {self._score}", MIDDLE, 340, 56, WHITE)
         self._gfx.draw_text("Type your name:", MIDDLE, 440, 36, WHITE)
         self._gfx.draw_text(self._name + "_", MIDDLE, 500, 56, YELLOW)

@@ -19,9 +19,11 @@ class Status(Enum):
 class Engine:
     """The game world. It knows nothing about windows or keys."""
 
-    def __init__(self, maze: Maze, config: Config) -> None:
+    def __init__(
+        self, maze: Maze, config: Config, lives: int, score: int = 0
+    ) -> None:
         self.maze = maze
-        self.lives = config.lives
+        self.lives = lives
         self.status = Status.PLAYING
         self._start = start_cell(maze)
         self.player = Player(maze, *self._start)
@@ -31,7 +33,7 @@ class Engine:
                 corners(maze), [chase, ambush, surprise, shy]
             )
         ]
-        self.rules = Rules(maze, self._start, config)
+        self.rules = Rules(maze, self._start, config, score)
 
     def turn(self, side: Side) -> None:
         """Tell the player where to go."""

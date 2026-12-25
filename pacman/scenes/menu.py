@@ -1,5 +1,5 @@
 from pacman.gfx import WINDOW_SIZE, YELLOW, Press
-from pacman.generator import MazeError, generate_maze
+from pacman.generator import MazeError
 from pacman.scenes.base import Context, Scene
 from pacman.scenes.game import GameScene
 from pacman.scenes.options import Options
@@ -38,17 +38,15 @@ class MenuScene(Scene):
         self._options.draw(self._gfx, 400)
 
     def _start(self) -> None:
-        config = self._context.config
-        level = config.level[0]
         try:
-            maze = generate_maze(level.width, level.height, config.seed)
+            game = GameScene(self._context)
         except MazeError as error:
             print(f"Error: {error}")
             self._stack.push(
                 TextScene(self._context, "Cannot start", [str(error)])
             )
             return
-        self._stack.push(GameScene(self._context, maze))
+        self._stack.push(game)
 
     def _show_highscores(self) -> None:
         lines = [

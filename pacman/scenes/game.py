@@ -1,15 +1,16 @@
 from pacman.engine.engine import Engine, Status
 from pacman.engine.ghost import Mode
+from pacman.generator import MazeError, generate_maze
 from pacman.gfx import (
     CYAN, ORANGE, PALE_BLUE, PINK, RED, WHITE, WINDOW_SIZE, YELLOW, Key, Press
 )
-from pacman.maze import Maze, Side, has_wall
+from pacman.maze import Side, has_wall
 from pacman.scenes.base import Context, Scene
 from pacman.scenes.end import EndScene
 from pacman.scenes.pause import PauseScene
 
 MARGIN = 60  # smallest empty space around the maze, in pixels
-LEVEL = 1
+READY_TIME = 1.5  # seconds to look at a new maze before it starts
 GHOST_COLORS = [RED, PINK, CYAN, ORANGE]
 
 DIRECTIONS: dict[Press, Side] = {
@@ -25,12 +26,45 @@ DIRECTIONS: dict[Press, Side] = {
 
 
 class GameScene(Scene):
-    """The level: it sends the keys to the engine and draws the world."""
+    """A whole game: one engine per level, from the first to the last."""
 
-    def __init__(self, context: Context, maze: Maze) -> None:
+    def __init__(self, context: Context) -> None:
         super().__init__(context)
-        self._engine = Engine(maze, context.config)
+        self._level = 1
+        self._engine = self._make_engine(context.config.lives, 0)
+        self._start_level()
+
+    def _make_engine(self, lives: int, score: int) -> Engine:
+        """Build the world of the current level. May raise MazeError."""
+        config = self._context.config
+        size = config.level[self._level - 1]
+        seed = config.seed if self._level == 1 else 0  # 0 means random
+        maze = generate_maze(size.width, size.height, seed)
+        return Engine(maze, config, lives, score)
+
+    def _start_level(self) -> None:
+        self._ready_time = READY_TIME
         self._fit_maze()
+
+    def _next_level(self) -> None:
+        """Go to the next level, with the same lives and score."""
+        if self._level == len(self._context.config.level):
+            self._end("You win!", "Congratulations, you beat every level!")
+            return
+        self._level += 1
+        try:
+            self._engine = self._make_engine(
+                self._engine.lives, self._engine.rules.score
+            )
+        except MazeError as error:
+            print(f"Error: {error}")
+            self._end("Game over", "The next maze could not be made.")
+            return
+        self._start_level()
+
+    def _end(self, title: str, message: str) -> None:
+        score = self._engine.rules.score
+        self._stack.replace(EndScene(self._context, title, message, score))
 
     def handle_key(self, key: Press) -> None:
         """Turn the player, or pause."""
@@ -42,12 +76,15 @@ class GameScene(Scene):
             self._engine.turn(DIRECTIONS[key])
 
     def update(self, step: float) -> None:
-        """Move the world forward, and end the game when it is over."""
+        """Move the world forward, then see if the level is over."""
+        if self._ready_time > 0:
+            self._ready_time -= step
+            return
         self._engine.update(step)
-        if self._engine.status != Status.PLAYING:
-            won = self._engine.status == Status.WON
-            score = self._engine.rules.score
-            self._stack.replace(EndScene(self._context, won, score))
+        if self._engine.status == Status.WON:
+            self._next_level()
+        elif self._engine.status == Status.LOST:
+            self._end("Game over", "You have no lives left.")
 
     def draw(self) -> None:
         """Draw the maze, the dots, the characters and the score."""
@@ -56,6 +93,12 @@ class GameScene(Scene):
         self._draw_player()
         self._draw_ghosts()
         self._draw_hud()
+        if self._ready_time > 0:
+            middle = WINDOW_SIZE // 2
+            self._gfx.draw_panel(middle, middle)
+            self._gfx.draw_text(
+                f"Level {self._level}", middle, middle, 90, YELLOW
+            )
 
     def _draw_hud(self) -> None:
         """Draw the line at the top of the window."""
@@ -64,7 +107,7 @@ class GameScene(Scene):
         self._gfx.draw_text(score, WINDOW_SIZE // 5, 30, 36, WHITE)
         self._gfx.draw_text(lives, WINDOW_SIZE // 2, 30, 36, WHITE)
         self._gfx.draw_text(
-            f"Level {LEVEL}", WINDOW_SIZE * 4 // 5, 30, 36, WHITE
+            f"Level {self._level}", WINDOW_SIZE * 4 // 5, 30, 36, WHITE
         )
 
     def _fit_maze(self) -> None:
