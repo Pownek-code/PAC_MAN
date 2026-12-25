@@ -11,7 +11,7 @@ from pacman.scenes.end import EndScene
 from pacman.scenes.pause import PauseScene
 
 MARGIN = 60  # smallest empty space around the maze, in pixels
-READY_TIME = 1.5  # seconds to look at a new maze before it starts
+READY_TIME = 1.5  # seconds to get ready before the world moves
 
 DIRECTIONS: dict[Press, Side] = {
     Key.UP: Side.NORTH,
@@ -46,8 +46,13 @@ class GameScene(Scene):
         return Engine(maze, config, lives, score, self._cheats)
 
     def _start_level(self) -> None:
-        self._ready_time = READY_TIME
+        self._get_ready(f"Level {self._level}")
         self._fit_maze()
+
+    def _get_ready(self, message: str) -> None:
+        """Show a message, and wait a little before the world moves."""
+        self._message = message
+        self._ready_time = READY_TIME
 
     def _next_level(self) -> None:
         """Go to the next level, with the same lives and score."""
@@ -109,11 +114,14 @@ class GameScene(Scene):
             self._ready_time -= step
             return
         self._time += step
+        lives = self._engine.lives
         self._engine.update(step)
         if self._engine.status == Status.WON:
             self._next_level()
         elif self._engine.status == Status.LOST:
             self._end("Game over", "You have no lives left.")
+        elif self._engine.lives < lives:
+            self._get_ready("Ready!")
 
     def draw(self) -> None:
         """Draw the maze, the dots, the characters and the score."""
@@ -125,10 +133,8 @@ class GameScene(Scene):
         if self._cheat_mode:
             self._draw_cheats()
         if self._ready_time > 0:
-            middle = WINDOW_SIZE // 2
-            self._gfx.draw_panel(middle, middle)
-            self._gfx.draw_text(
-                f"Level {self._level}", middle, middle, 90, YELLOW
+            self._gfx.draw_banner(
+                self._message, WINDOW_SIZE // 2, WINDOW_SIZE // 4
             )
 
     def _draw_hud(self) -> None:

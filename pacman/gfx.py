@@ -9,8 +9,8 @@ Color = tuple[int, int, int]
 WINDOW_SIZE = 800
 DEFAULT_CELL_SIZE = 48  # until a maze asks for another size
 PICTURE_SIZE = 14  # width of a character, in letters
-PANEL_WIDTH = 400
-PANEL_HEIGHT = 280
+PANEL_SIZE = (400, 280)
+BANNER_SIZE = (280, 90)
 
 BLACK: Color = (0, 0, 0)
 WHITE: Color = (255, 255, 255)
@@ -51,7 +51,8 @@ class Gfx:
         pygame.init()
         self._window = pygame.display.set_mode((WINDOW_SIZE, WINDOW_SIZE))
         self._clock = pygame.time.Clock()
-        self._panel = self._make_image(PANEL_WIDTH, PANEL_HEIGHT, BLACK)
+        self._panel = self._make_image(*PANEL_SIZE, BLACK)
+        self._banner = self._make_image(*BANNER_SIZE, BLACK)
         self._fonts: dict[int, pygame.font.Font] = {}
         self.set_cell_size(DEFAULT_CELL_SIZE)
 
@@ -115,26 +116,30 @@ class Gfx:
         if size not in self._fonts:
             self._fonts[size] = pygame.font.Font(None, size)
         image = self._fonts[size].render(text, True, color)
-        left = center_x - image.get_width() // 2
-        top = center_y - image.get_height() // 2
-        self._window.blit(image, (left, top))
+        self._draw_image(image, center_x, center_y)
 
     def draw_panel(self, center_x: int, center_y: int) -> None:
         """Draw a black rectangle, to read a text over the game."""
-        left = center_x - PANEL_WIDTH // 2
-        top = center_y - PANEL_HEIGHT // 2
-        self._window.blit(self._panel, (left, top))
+        self._draw_image(self._panel, center_x, center_y)
 
-    def draw_picture(self, name: str, center_x: int, center_y: int) -> None:
-        """Draw one of the pictures of sprites.py around a central point."""
-        image = self._pictures[name]
+    def draw_banner(self, text: str, center_x: int, center_y: int) -> None:
+        """Draw a short message in a black strip."""
+        self._draw_image(self._banner, center_x, center_y)
+        self.draw_text(text, center_x, center_y, 70, YELLOW)
+
+    def _draw_image(
+        self, image: pygame.Surface, center_x: int, center_y: int
+    ) -> None:
         left = center_x - image.get_width() // 2
         top = center_y - image.get_height() // 2
         self._window.blit(image, (left, top))
 
+    def draw_picture(self, name: str, center_x: int, center_y: int) -> None:
+        """Draw one of the pictures of sprites.py around a central point."""
+        self._draw_image(self._pictures[name], center_x, center_y)
+
     def draw_dot(self, center_x: int, center_y: int) -> None:
-        half = self._dot_size // 2
-        self._window.blit(self._dot, (center_x - half, center_y - half))
+        self._draw_image(self._dot, center_x, center_y)
 
     def draw_flat_wall(self, x: int, y: int) -> None:
         half = self._wall_size // 2
