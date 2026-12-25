@@ -1,6 +1,4 @@
-from pacman.maze import Maze
-
-Cell = tuple[int, int]
+from pacman.maze import Cell, Maze
 
 CLOSED = 15  # a cell with its four walls closed
 REACH = 0.2  # how close the player must be to eat, in cells

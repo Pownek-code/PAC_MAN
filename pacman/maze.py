@@ -1,6 +1,7 @@
 from enum import IntEnum
 
 Maze = list[list[int]]
+Cell = tuple[int, int]
 
 
 class Side(IntEnum):
