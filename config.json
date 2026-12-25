@@ -13,6 +13,9 @@
     # The maze of the first level is always the same for a given seed
     "seed": 42,
 
+    # Seconds to finish a level. When the time is up, the player loses a life
+    "level_max_time": 90,
+
     # Size of the maze of each level, in cells (from 5 to 30)
     "level": [
         {"width": 15, "height": 15},

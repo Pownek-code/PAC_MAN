@@ -1,3 +1,5 @@
+from math import ceil
+
 from pacman.engine.engine import Engine, Status
 from pacman.engine.ghost import Mode
 from pacman.generator import MazeError, generate_maze
@@ -102,13 +104,15 @@ class GameScene(Scene):
 
     def _draw_hud(self) -> None:
         """Draw the line at the top of the window."""
-        score = f"Score {self._engine.rules.score}"
-        lives = f"Lives {self._engine.lives}"
-        self._gfx.draw_text(score, WINDOW_SIZE // 5, 30, 36, WHITE)
-        self._gfx.draw_text(lives, WINDOW_SIZE // 2, 30, 36, WHITE)
-        self._gfx.draw_text(
-            f"Level {self._level}", WINDOW_SIZE * 4 // 5, 30, 36, WHITE
-        )
+        texts = [
+            f"Score {self._engine.rules.score}",
+            f"Lives {self._engine.lives}",
+            f"Level {self._level}",
+            f"Time {ceil(self._engine.time_left)}",
+        ]
+        width = WINDOW_SIZE // len(texts)
+        for i, text in enumerate(texts):
+            self._gfx.draw_text(text, width * i + width // 2, 30, 36, WHITE)
 
     def _fit_maze(self) -> None:
         """Choose the biggest cells that fit, and centre the maze."""

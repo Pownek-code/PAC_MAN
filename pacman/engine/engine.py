@@ -24,6 +24,8 @@ class Engine:
     ) -> None:
         self.maze = maze
         self.lives = lives
+        self._max_time = float(config.level_max_time)
+        self.time_left = self._max_time
         self.status = Status.PLAYING
         self._start = start_cell(maze)
         self.player = Player(maze, *self._start)
@@ -41,6 +43,9 @@ class Engine:
 
     def update(self, step: float) -> None:
         """Move the whole world forward by one step of time."""
+        if self.status != Status.PLAYING:
+            return
+        self._update_clock(step)
         if self.status != Status.PLAYING:
             return
         self.player.update(step)
@@ -61,6 +66,13 @@ class Engine:
             elif ghost.mode == Mode.CHASE:
                 self._lose_life()
                 return
+
+    def _update_clock(self, step: float) -> None:
+        """When the time is up, take a life and start the clock again."""
+        self.time_left -= step
+        if self.time_left <= 0:
+            self.time_left = self._max_time
+            self._lose_life()
 
     def _touches_player(self, ghost: Ghost) -> bool:
         x, y = self.player.position()

@@ -10,7 +10,8 @@ INSTRUCTIONS = [
     "Pause: Escape or P",
     "",
     "Eat every dot to win the level.",
-    "Ghosts take one of your lives.",
+    "Ghosts take one of your lives,",
+    "and so does the clock when it reaches 0.",
     "A big dot makes them edible for a while:",
     "then it is your turn to chase them!",
 ]

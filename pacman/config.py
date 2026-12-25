@@ -26,6 +26,7 @@ class Config:
     points_per_super_pacgum: int = 50
     points_per_ghost: int = 200
     seed: int = 42
+    level_max_time: int = 90  # seconds
     highscore_filename: str = "highscores.json"
     level: list[Level] = field(
         default_factory=lambda: [Level() for _ in range(DEFAULT_LEVELS)]
@@ -39,6 +40,7 @@ LIMITS = {
     "points_per_super_pacgum": (0, 10_000),
     "points_per_ghost": (0, 10_000),
     "seed": (1, 1_000_000_000),  # 0 would mean random for the maze package
+    "level_max_time": (10, 3600),
 }
 SIZE_LIMITS = (5, 30)
 

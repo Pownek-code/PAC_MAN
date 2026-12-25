@@ -37,6 +37,7 @@ fall back to safe defaults with a clear message; unknown keys are ignored.
 | `points_per_super_pacgum` | 50 | 0 to 10000 | points for a big dot |
 | `points_per_ghost` | 200 | 0 to 10000 | points for an edible ghost |
 | `seed` | 42 | 1 to 1000000000 | maze of the first level |
+| `level_max_time` | 90 | 10 to 3600 | seconds before a life is lost |
 | `level` | 10 levels of 15x15 | 5 to 30 cells | list of `{"width": 15, "height": 15}` |
 
 A number outside the limits becomes the closest allowed one. A missing key or a
