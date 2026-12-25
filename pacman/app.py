@@ -45,6 +45,8 @@ class App:
     def _draw_pacgums(self) -> None:
         for x, y in self._rules.pacgums:
             self._gfx.draw_dot(*self._center(x, y))
+        for x, y in self._rules.super_pacgums:
+            self._gfx.draw_big_dot(*self._center(x, y))
 
     def _draw_player(self) -> None:
         center_x, center_y = self._center(*self._player.position())

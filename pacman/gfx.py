@@ -8,6 +8,7 @@ CELL_SIZE = 200
 WALL_SIZE = 10
 SQUARE_SIZE = 40
 DOT_SIZE = 10
+BIG_DOT_SIZE = 26
 
 YELLOW: Color = (255, 255, 0)
 BLUE: Color = (33, 33, 255)
@@ -28,6 +29,7 @@ class Gfx:
         self._clock = pygame.time.Clock()
         self._square = self._make_image(SQUARE_SIZE, SQUARE_SIZE, YELLOW)
         self._dot = self._make_image(DOT_SIZE, DOT_SIZE, PEACH)
+        self._big_dot = self._make_image(BIG_DOT_SIZE, BIG_DOT_SIZE, PEACH)
 
         wall_length = CELL_SIZE + WALL_SIZE
         self._wall_flat = self._make_image(wall_length, WALL_SIZE, BLUE)
@@ -61,6 +63,10 @@ class Gfx:
     def draw_dot(self, center_x: int, center_y: int) -> None:
         half = DOT_SIZE // 2
         self._window.blit(self._dot, (center_x - half, center_y - half))
+
+    def draw_big_dot(self, center_x: int, center_y: int) -> None:
+        half = BIG_DOT_SIZE // 2
+        self._window.blit(self._big_dot, (center_x - half, center_y - half))
 
     def draw_flat_wall(self, x: int, y: int) -> None:
         half = WALL_SIZE // 2
