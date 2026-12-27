@@ -54,10 +54,14 @@ class Gfx:
         self._panel = self._make_image(*PANEL_SIZE, BLACK)
         self._banner = self._make_image(*BANNER_SIZE, BLACK)
         self._fonts: dict[int, pygame.font.Font] = {}
+        self._cell_size = 0  # no image yet
         self.set_cell_size(DEFAULT_CELL_SIZE)
 
     def set_cell_size(self, cell_size: int) -> None:
-        """Make every image again, in proportion to the cells."""
+        """Make every image again, if the size of the cells has changed."""
+        if cell_size == self._cell_size:
+            return
+        self._cell_size = cell_size
         self._wall_size = max(2, cell_size // 12)
         self._dot_size = max(2, cell_size // 9)
 

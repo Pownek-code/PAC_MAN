@@ -1,4 +1,4 @@
-from pacman.gfx import WINDOW_SIZE, YELLOW, Press
+from pacman.gfx import DEFAULT_CELL_SIZE, WINDOW_SIZE, YELLOW, Press
 from pacman.generator import MazeError
 from pacman.scenes.base import Context, Scene
 from pacman.scenes.game import GameScene
@@ -43,6 +43,8 @@ class MenuScene(Scene):
 
     def draw(self) -> None:
         """Draw the title and the options."""
+        # The last level may have left smaller images.
+        self._gfx.set_cell_size(DEFAULT_CELL_SIZE)
         self._gfx.draw_text("PAC-MAN", WINDOW_SIZE // 2, 200, 110, YELLOW)
         self._options.draw(self._gfx, 400)
         self._draw_chase()
