@@ -15,7 +15,7 @@ The dates come from the git history.
 | 7 | Settings and saved highscores | `feat/config` | 25 December 2026 |
 | 8 | Ten levels, time limit, cheat mode | `feat/levels` | 25 December 2026 |
 | 9 | Pictures, animations, difficulty | `feat/polish` | 25 December 2026 |
-| 10 | Package and documents | `feat/delivery` | in progress |
+| 10 | Package and documents | `feat/delivery` | 28 December 2026 |
 
 ## Compared to the plan
 
@@ -27,7 +27,7 @@ changed on the way:
 - The time limit was planned at 90 seconds, as in the subject. It became 150 after
   measuring how long a level takes.
 
-## Still to do
+## Last steps
 
-- [ ] Upload the package to itch.io
-- [ ] Move the finished project to `main`
+- [x] Upload the package to itch.io
+- [x] Move the finished project to `main`

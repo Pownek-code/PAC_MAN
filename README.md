@@ -203,8 +203,7 @@ We used an AI assistant (Claude) for:
 - **Reviews and fixes** during the first phases (window, loop, small maze, player
   movement), and part of their code.
 - **Writing code**: from phase 3 on (rules, ghosts, mazes, screens, settings,
-  levels, pictures, package), most of the code was written by the assistant. We
-  read each phase, asked about what we didn't understand, and approved it before
-  it was merged.
+  levels, pictures, package), most of the code was written by the assistant. Each
+  phase was read, questioned and approved before it was merged.
 - **Tests and documents**: the simulated games used to test and balance the game,
   and the first version of this README and of the project management documents.
