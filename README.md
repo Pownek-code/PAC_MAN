@@ -195,15 +195,19 @@ The documents are in [project_management/](project_management/):
 
 ### Use of AI
 
-We used an AI assistant (Claude) for:
+We used an AI assistant for:
 
 - **Understanding concepts**: how games are built, the game loop and the fixed
   timestep, the stack of scenes, composition, dependency injection and other
   design patterns.
 - **Reviews and fixes** during the first phases (window, loop, small maze, player
   movement), and part of their code.
+<<<<<<< HEAD
 - **Writing code**: from phase 3 on (rules, ghosts, mazes, screens, settings,
   levels, pictures, package), most of the code was written by the assistant. Each
   phase was read, questioned and approved before it was merged.
 - **Tests and documents**: the simulated games used to test and balance the game,
   and the first version of this README and of the project management documents.
+=======
+- **Tests and documents**: the simulated games used to test and balance the game.
+>>>>>>> origin/docs/readme-authors
