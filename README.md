@@ -12,8 +12,11 @@ file, and the top 10 scores are kept between runs.
 
 ## Instructions
 
-You need [uv](https://docs.astral.sh/uv/) and Python 3.10 to 3.13. Install the
-dependencies, then play:
+To play without installing anything, download the game from
+[itch.io](https://souhail-chanqour.itch.io/pacman), unzip it and start `pac-man`.
+
+To run it from the source, you need [uv](https://docs.astral.sh/uv/) and Python
+3.10 to 3.13. Install the dependencies, then play:
 
 ```bash
 make install
