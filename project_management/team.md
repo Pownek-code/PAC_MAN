@@ -4,8 +4,8 @@
 
 | Person | Work |
 |---|---|
-| schanqou | TO FILL |
-| moboulir | TO FILL |
+| schanqou | Visualisation | Parsing |
+| moboulir | Engine |
 
 The use of AI is described in the [README](../README.md#use-of-ai).
 
