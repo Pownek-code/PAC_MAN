@@ -183,6 +183,7 @@ The documents are in [project_management/](project_management/):
 - [decisions.md](project_management/decisions.md): the choices and their reasons
 - [risks.md](project_management/risks.md): what could go wrong
 - [tests.md](project_management/tests.md): what was tested, and the bugs found
+- [team.md](project_management/team.md): who did what, and how we worked
 
 ## Resources
 
