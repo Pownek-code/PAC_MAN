@@ -13,6 +13,8 @@ CHEAT_SPEED = 2  # how many times faster the player goes
 
 
 class Status(Enum):
+    """How the level is going."""
+
     PLAYING = "playing"
     WON = "won"
     LOST = "lost"
@@ -25,6 +27,7 @@ class Engine:
         self, maze: Maze, config: Config, lives: int, score: int,
         cheats: Cheats, ghost_speed: float,
     ) -> None:
+        """Build the world of one level, with everyone in place."""
         self.maze = maze
         self.lives = lives
         self.cheats = cheats
@@ -90,6 +93,7 @@ class Engine:
                 self._lose_life()
 
     def _touches_player(self, ghost: Ghost) -> bool:
+        """Return True if the ghost is close enough to the player."""
         x, y = self.player.position()
         ghost_x, ghost_y = ghost.position()
         return abs(x - ghost_x) + abs(y - ghost_y) < TOUCH

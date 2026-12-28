@@ -10,6 +10,7 @@ class Rules:
     def __init__(
         self, maze: Maze, start: Cell, config: Config, score: int
     ) -> None:
+        """Put a dot in every open cell, except where the player starts."""
         self._config = config
         cells = open_cells(maze) - {start}
         self.super_pacgums = cells & set(corners(maze))

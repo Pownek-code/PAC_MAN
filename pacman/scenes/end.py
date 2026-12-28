@@ -11,6 +11,7 @@ class EndScene(Scene):
     def __init__(
         self, context: Context, title: str, message: str, score: int
     ) -> None:
+        """Prepare the texts and an empty name."""
         super().__init__(context)
         self._title = title
         self._message = message
@@ -40,6 +41,7 @@ class EndScene(Scene):
         )
 
     def _save(self) -> None:
+        """Save the score if there is a name, then open the main menu."""
         name = self._name.strip()
         if name:
             self._context.highscores.add(name, self._score)

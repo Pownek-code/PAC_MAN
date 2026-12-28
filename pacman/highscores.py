@@ -10,6 +10,7 @@ class Highscores:
     """The ten best scores, from the best to the worst, kept in a file."""
 
     def __init__(self, filename: str) -> None:
+        """Load the scores already saved in the file."""
         self._filename = filename
         self.entries: list[tuple[str, int]] = []
         self._load()
@@ -21,6 +22,7 @@ class Highscores:
         self._save()
 
     def _keep_best(self) -> None:
+        """Sort the scores and forget the ones after the tenth."""
         self.entries.sort(key=lambda entry: entry[1], reverse=True)
         del self.entries[MAX_SCORES:]
 
@@ -94,4 +96,5 @@ def _read_entry(item: object) -> tuple[str, int] | None:
 
 
 def _warn(message: str) -> None:
+    """Print a message about the highscore file."""
     print(f"Highscores: {message}", file=sys.stderr)

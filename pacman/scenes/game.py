@@ -29,6 +29,7 @@ class GameScene(Scene):
     """A whole game: one engine per level, from the first to the last."""
 
     def __init__(self, context: Context) -> None:
+        """Start a new game at the first level."""
         super().__init__(context)
         self._level = 1
         self._cheats = Cheats()
@@ -47,6 +48,7 @@ class GameScene(Scene):
         return Engine(maze, config, lives, score, self._cheats, speed)
 
     def _start_level(self) -> None:
+        """Announce the level and fit its maze in the window."""
         self._get_ready(f"Level {self._level}")
         self._fit_maze()
 
@@ -72,6 +74,7 @@ class GameScene(Scene):
         self._start_level()
 
     def _end(self, title: str, message: str) -> None:
+        """Replace the game with the end screen."""
         score = self._engine.rules.score
         self._stack.replace(EndScene(self._context, title, message, score))
 
@@ -95,6 +98,7 @@ class GameScene(Scene):
         self._engine.cheats = self._cheats
 
     def _cheat(self, key: Press) -> None:
+        """Switch the cheat of this key, or use it."""
         cheats = self._cheats
         if key == "i":
             cheats.invincible = not cheats.invincible
@@ -179,12 +183,14 @@ class GameScene(Scene):
         self._gfx.set_cell_size(self._cell_size)
 
     def _draw_maze(self) -> None:
+        """Draw the walls of every cell."""
         maze = self._engine.maze
         for y in range(len(maze)):
             for x in range(len(maze[y])):
                 self._draw_cell(x, y)
 
     def _draw_cell(self, x: int, y: int) -> None:
+        """Draw the walls of one cell."""
         maze = self._engine.maze
         left = self._left + x * self._cell_size
         top = self._top + y * self._cell_size
@@ -201,12 +207,14 @@ class GameScene(Scene):
             self._gfx.draw_tall_wall(right, top)
 
     def _center(self, x: float, y: float) -> tuple[int, int]:
+        """Return the middle of a cell, in pixels."""
         half = self._cell_size / 2
         center_x = round(self._left + x * self._cell_size + half)
         center_y = round(self._top + y * self._cell_size + half)
         return center_x, center_y
 
     def _draw_pacgums(self) -> None:
+        """Draw the dots that are not eaten yet."""
         for x, y in self._engine.rules.pacgums:
             self._gfx.draw_dot(*self._center(x, y))
         for x, y in self._engine.rules.super_pacgums:
@@ -217,6 +225,7 @@ class GameScene(Scene):
         return int(self._time * per_second) % count
 
     def _draw_player(self) -> None:
+        """Draw Pac-Man, with a moving mouth when he moves."""
         player = self._engine.player
         mouth = 1
         if player.is_moving():
@@ -225,6 +234,7 @@ class GameScene(Scene):
         self._gfx.draw_picture(name, *self._center(*player.position()))
 
     def _draw_ghosts(self) -> None:
+        """Draw each ghost as its mode requires."""
         feet = self._frame(6, 2)
         for number, ghost in enumerate(self._engine.ghosts):
             position: tuple[float, float] = ghost.position()

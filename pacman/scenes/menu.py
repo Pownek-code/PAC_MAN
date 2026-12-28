@@ -24,6 +24,7 @@ class MenuScene(Scene):
     """The main menu, always at the bottom of the stack."""
 
     def __init__(self, context: Context) -> None:
+        """Prepare the choices of the menu."""
         super().__init__(context)
         self._time = 0.0
         self._options = Options([
@@ -62,6 +63,7 @@ class MenuScene(Scene):
             )
 
     def _start(self) -> None:
+        """Open a new game, or explain why it can't start."""
         try:
             game = GameScene(self._context)
         except MazeError as error:
@@ -73,6 +75,7 @@ class MenuScene(Scene):
         self._stack.push(game)
 
     def _show_highscores(self) -> None:
+        """Open the list of the ten best scores."""
         lines = [
             f"{rank}.  {name}  -  {score}"
             for rank, (name, score) in enumerate(
@@ -84,6 +87,7 @@ class MenuScene(Scene):
         )
 
     def _show_instructions(self) -> None:
+        """Open the controls and the rules."""
         self._stack.push(
             TextScene(self._context, "Instructions", INSTRUCTIONS)
         )

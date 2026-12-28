@@ -12,6 +12,7 @@ class App:
     """The game loop. It runs the screen on top of the stack."""
 
     def __init__(self, gfx: Gfx, config: Config) -> None:
+        """Create what the screens share, and open the main menu."""
         self._gfx = gfx
         context = Context(gfx, config, Highscores(config.highscore_filename))
         self._stack = context.stack
@@ -25,6 +26,7 @@ class App:
             self._gfx.close()
 
     def _loop(self) -> None:
+        """Read the keys, update the top screen and draw it, on repeat."""
         dt = 0.0
         saved_time = 0.0
         while not self._stack.is_empty():

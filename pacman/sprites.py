@@ -172,14 +172,17 @@ def _eyes(side: Side) -> str:
 
 
 def _mirror(picture: str) -> str:
+    """Swap the left and the right of a picture."""
     return "\n".join(row[::-1] for row in picture.split())
 
 
 def _flip(picture: str) -> str:
+    """Swap the top and the bottom of a picture."""
     return "\n".join(picture.split()[::-1])
 
 
 def _swap_x_y(picture: str) -> str:
+    """Turn the lines of a picture into columns."""
     return "\n".join("".join(column) for column in zip(*picture.split()))
 
 

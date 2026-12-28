@@ -8,6 +8,7 @@ class Player(Mover):
     """The character moved by the arrow keys."""
 
     def __init__(self, maze: Maze, x: int, y: int) -> None:
+        """Stand still in a cell, before any key is pressed."""
         super().__init__(maze, x, y, SPEED)
         self._wanted: Side | None = None
 
@@ -41,6 +42,7 @@ class Player(Mover):
         super().update(step)
 
     def _choose_direction(self) -> None:
+        """Go where the player wants, else straight on, else stop."""
         if self._wanted is not None and self._is_open(self._wanted):
             self._direction = self._wanted
         elif self._direction is not None and not self._is_open(

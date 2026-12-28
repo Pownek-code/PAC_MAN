@@ -47,7 +47,10 @@ SPECIAL_KEYS = {
 
 
 class Gfx:
+    """The window, the images, the text and the keys."""
+
     def __init__(self) -> None:
+        """Open the window and make the images."""
         pygame.init()
         self._window = pygame.display.set_mode((WINDOW_SIZE, WINDOW_SIZE))
         self._clock = pygame.time.Clock()
@@ -78,6 +81,7 @@ class Gfx:
     def _make_image(
         self, width: int, height: int, color: Color
     ) -> pygame.Surface:
+        """Return an image filled with one color."""
         image = pygame.Surface((width, height))
         for y in range(height):
             for x in range(width):
@@ -111,6 +115,7 @@ class Gfx:
         return wants_quit, pressed
 
     def clear(self, color: Color) -> None:
+        """Fill the whole window with one color."""
         self._window.fill(color)
 
     def draw_text(
@@ -134,6 +139,7 @@ class Gfx:
     def _draw_image(
         self, image: pygame.Surface, center_x: int, center_y: int
     ) -> None:
+        """Copy an image to the window, around a central point."""
         left = center_x - image.get_width() // 2
         top = center_y - image.get_height() // 2
         self._window.blit(image, (left, top))
@@ -143,21 +149,27 @@ class Gfx:
         self._draw_image(self._pictures[name], center_x, center_y)
 
     def draw_dot(self, center_x: int, center_y: int) -> None:
+        """Draw a small dot around a central point."""
         self._draw_image(self._dot, center_x, center_y)
 
     def draw_flat_wall(self, x: int, y: int) -> None:
+        """Draw a horizontal wall that starts at a corner of a cell."""
         half = self._wall_size // 2
         self._window.blit(self._wall_flat, (x - half, y - half))
 
     def draw_tall_wall(self, x: int, y: int) -> None:
+        """Draw a vertical wall that starts at a corner of a cell."""
         half = self._wall_size // 2
         self._window.blit(self._wall_tall, (x - half, y - half))
 
     def present(self) -> None:
+        """Show on the screen everything drawn since the last time."""
         pygame.display.flip()
 
     def tick(self, fps: int) -> float:
+        """Wait to respect the limit. Return the frame time in ms."""
         return self._clock.tick(fps)
 
     def close(self) -> None:
+        """Close the window."""
         pygame.quit()

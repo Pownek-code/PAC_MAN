@@ -11,6 +11,7 @@ class SceneStack:
     """A pile of screens. Only the one on top is active."""
 
     def __init__(self) -> None:
+        """Start with an empty pile."""
         self._scenes: list[Scene] = []
 
     def is_empty(self) -> bool:
@@ -56,6 +57,7 @@ class Scene:
     """One screen of the game, such as the menu or a level."""
 
     def __init__(self, context: Context) -> None:
+        """Keep what the screens share."""
         self._context = context
         self._gfx = context.gfx
         self._stack = context.stack

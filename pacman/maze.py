@@ -7,6 +7,8 @@ CLOSED = 15  # a cell with its four walls closed
 
 
 class Side(IntEnum):
+    """The four sides of a cell. Each value is the bit of its wall."""
+
     NORTH = 1
     EAST = 2
     SOUTH = 4
@@ -14,6 +16,7 @@ class Side(IntEnum):
 
 
 def has_wall(maze: Maze, x: int, y: int, side: Side) -> bool:
+    """Return True if the cell has a wall on this side."""
     return (maze[y][x] & side) != 0
 
 
@@ -43,6 +46,7 @@ def start_cell(maze: Maze) -> Cell:
     middle_y = len(maze) // 2
 
     def distance(cell: Cell) -> int:
+        """Return the number of cells to the middle, ignoring walls."""
         return abs(cell[0] - middle_x) + abs(cell[1] - middle_y)
 
     return min(sorted(open_cells(maze)), key=distance)

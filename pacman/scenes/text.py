@@ -10,6 +10,7 @@ class TextScene(Scene):
     def __init__(
         self, context: Context, title: str, lines: list[str]
     ) -> None:
+        """Keep the title and the lines to draw."""
         super().__init__(context)
         self._title = title
         self._lines = lines

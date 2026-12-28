@@ -9,6 +9,7 @@ class PauseScene(Scene):
     """A panel over the game, which waits below in the stack."""
 
     def __init__(self, context: Context, game: Scene) -> None:
+        """Keep the game, to draw it behind the panel."""
         super().__init__(context)
         self._game = game
         self._options = Options([

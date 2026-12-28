@@ -22,6 +22,8 @@ def speed_for(level: int, level_count: int) -> float:
 
 
 class Mode(Enum):
+    """What a ghost is doing."""
+
     CHASE = "chase"
     EDIBLE = "edible"
     EATEN = "eaten"
@@ -37,6 +39,7 @@ class Ghost(Mover):
         self, maze: Maze, home: Cell, player: Player, target: Target,
         speed: float,
     ) -> None:
+        """Wait in the home corner, ready to chase."""
         super().__init__(maze, *home, speed)
         self._normal_speed = speed
         self.home = home
@@ -80,12 +83,14 @@ class Ghost(Mover):
             super().update(step)
 
     def _chase_again(self) -> None:
+        """Become dangerous again, from its corner if it was eaten."""
         if self.mode == Mode.EATEN:
             self.go_home()
         self.mode = Mode.CHASE
         self._speed = self._normal_speed
 
     def _choose_direction(self) -> None:
+        """Take the way to its target, or away from the player."""
         if self.mode == Mode.EDIBLE:
             target = self._player.nearest_cell()
         else:
@@ -94,6 +99,7 @@ class Ghost(Mover):
         distances = distances_to(self._maze, target)
 
         def distance_after(side: Side) -> int:
+            """Return the distance to the target after going this way."""
             dx, dy = MOVES[side]
             return distances[(self._x + dx, self._y + dy)]
 

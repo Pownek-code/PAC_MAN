@@ -153,4 +153,5 @@ def _filename(values: dict[str, object], default: str, path: str) -> str:
 
 
 def _warn(message: str) -> None:
+    """Print a message about the config file."""
     print(f"Config: {message}", file=sys.stderr)

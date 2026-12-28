@@ -7,6 +7,7 @@ class Options:
     """A list of choices, each with the function to call."""
 
     def __init__(self, choices: list[tuple[str, Callable[[], None]]]) -> None:
+        """Select the first choice."""
         self._choices = choices
         self._selected = 0
 

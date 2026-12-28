@@ -23,6 +23,7 @@ class Mover:
     """
 
     def __init__(self, maze: Maze, x: int, y: int, speed: float) -> None:
+        """Stand still in a cell. The speed is in cells per second."""
         self._maze = maze
         self._x = x
         self._y = y
@@ -71,6 +72,7 @@ class Mover:
         raise NotImplementedError
 
     def _enter_next_cell(self) -> None:
+        """Arrive in the next cell and choose where to go from there."""
         self._advance()
         self._progress -= 1
         self._choose_direction()
@@ -78,16 +80,19 @@ class Mover:
             self._progress = 0.0
 
     def _turn_back(self) -> None:
+        """Go the other way, even between two cells."""
         if self._direction is not None:
             self._advance()
             self._direction = OPPOSITE[self._direction]
             self._progress = 1 - self._progress
 
     def _advance(self) -> None:
+        """Belong to the next cell in the current direction."""
         if self._direction is not None:
             dx, dy = MOVES[self._direction]
             self._x += dx
             self._y += dy
 
     def _is_open(self, side: Side) -> bool:
+        """Return True if there is no wall on this side of the cell."""
         return not has_wall(self._maze, self._x, self._y, side)
