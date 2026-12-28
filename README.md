@@ -202,12 +202,9 @@ We used an AI assistant for:
   design patterns.
 - **Reviews and fixes** during the first phases (window, loop, small maze, player
   movement), and part of their code.
-<<<<<<< HEAD
 - **Writing code**: from phase 3 on (rules, ghosts, mazes, screens, settings,
   levels, pictures, package), most of the code was written by the assistant. Each
   phase was read, questioned and approved before it was merged.
 - **Tests and documents**: the simulated games used to test and balance the game,
   and the first version of this README and of the project management documents.
-=======
 - **Tests and documents**: the simulated games used to test and balance the game.
->>>>>>> origin/docs/readme-authors
