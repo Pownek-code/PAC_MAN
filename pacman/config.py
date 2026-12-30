@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 COMMENTS = ("#", "//")  # how a comment line can start
 
 DEFAULT_SIZE = 15
-DEFAULT_LEVELS = 10
+MIN_LEVELS = 10
 
 
 @dataclass
@@ -29,7 +29,7 @@ class Config:
     level_max_time: int = 150  # seconds
     highscore_filename: str = "highscores.json"
     level: list[Level] = field(
-        default_factory=lambda: [Level() for _ in range(DEFAULT_LEVELS)]
+        default_factory=lambda: [Level() for _ in range(MIN_LEVELS)]
     )
 
 
@@ -132,6 +132,10 @@ def _levels(values: dict[str, object], default: list[Level]) -> list[Level]:
             _number(item, "width", DEFAULT_SIZE, *SIZE_LIMITS, where),
             _number(item, "height", DEFAULT_SIZE, *SIZE_LIMITS, where),
         ))
+    missing = MIN_LEVELS - len(levels)
+    if missing > 0:
+        _warn(f"at least {MIN_LEVELS} levels required, adding {missing}")
+        levels.extend(Level() for _ in range(missing))
     return levels
 
 
